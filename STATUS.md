@@ -35,7 +35,7 @@ If you notice anything different after the update, you can open an Issue to docu
 
 ## NOT confirmed – help wanted
 - **Rassius, 4 victory lines** (`rac_won00`–`03`): identified on the PSP Sound Test, not tested in game.
-- **WHIS (cards, `vc_mg_*`)**: the 6 lines for Farah (1, 2, 3, 5, 7, 8) are best guesses; Max and Chat not tested.
+- **WHIS (cards, `vc_mg_*`)**: the 6 lines for Farah (1, 2, 3, 5, 7, 8) are best guesses.
 - **Gnome**: `shout03` stays with the remaster voice. Some voice mappings (`grabi`, `grave`, `damage01`, `spell00`, `kee_gnome`, `mer_gnome`) remain technically uncertain, but no incorrect or noticeably mismatched lines have been identified during in-game testing.
 - **Max (`vc_fog_*`, `vc_max_*`) and Chat**: Max sounds right in the author's tests (see the Max section below); `vc_max_shout05` and `vc_vol_spell00` may still be wrong, and Chat was not tested.
 - **Nereid**: see the Nereid note under "Changes in 1.0" (his attack names are not spoken in the final battle; left as is).
