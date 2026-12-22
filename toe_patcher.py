@@ -4,7 +4,8 @@ Run it with Python (python toe_patcher.py) or as the compiled ToePatcher.exe. It
 your Steam game and your own PSP disc image. Nothing is uploaded; nothing is distributed.
 Command line (optional):  toe_patcher.py install [--no-mute] [--keep-voices cless,arche,sekundes,valkyrie] [--opening] [--no-movies] [--disc FILE] [--ffmpeg FILE] [--game FOLDER] | restore | status | prepare "game.iso" | install-voices | logo-install | logo-restore | clean
 """
-import os, sys, shutil, subprocess, hashlib
+import os, sys, shutil, subprocess, hashlib, time
+import toe_progress as PROG
 from concurrent.futures import ThreadPoolExecutor
 from toe_paths import RES, WORK
 sys.path.insert(0, RES)
@@ -73,20 +74,24 @@ def prepared():
 def prepare(disc=None):
     import toe_psp, toe_audio
     if prepared():
-        a = input('A previous preparation was found. Reuse it? [Y/n] ').strip().lower()
-        if a in ('', 'y', 'yes'): return True
+        with PROG.paused():
+            a = input('A previous preparation was found. Reuse it? [Y/n] ').strip().lower()
+        if a in ('', 'y', 'yes'):
+            print('Reusing verified preparation: decoding and encoding already complete.',flush=True);return True
     elif all(c == n for _, c, n in counts()):
         print('A previous preparation was found, but it was made with different recipes (an older version of this patcher). It will be redone.')
-    disc = get_disc(disc)
+    with PROG.paused():disc=get_disc(disc)
     if not disc:print('Cancelled: no PSP disc image selected.');return False
     if not os.path.isfile(disc):print('ERROR: file not found: '+disc);return False
     print('\nSTEP 1/3 - extracting the voices from your disc image')
-    if call(toe_psp.main, disc, os.path.join(WORK, 'psp_streams')): print('Stopped.'); return False
+    with PROG.Activity('Extract original PSP streams'):
+        if call(toe_psp.main, disc, os.path.join(WORK, 'psp_streams')): print('Stopped.'); return False
     print('\nSTEP 2/3 - decoding and applying the recipes')
-    av = V090.prepare_wavs()
+    with PROG.Activity('Decode and apply voice recipes'):av=V090.prepare_wavs()
     if av: print('  note: %d decoded files differ from the reference fingerprints (different disc dump?). Continuing.' % av)
     print('\nSTEP 3/3 - encoding')
-    if not encode_all(): return False
+    with PROG.Activity('Encode audio banks'):
+        if not encode_all():return False
     for h, c, n in counts(): print('  %-11s %4d files (expected %d)%s' % (h, c, n, '' if c == n else '  <-- MISMATCH'))
     if all(c == n for _, c, n in counts()): open(STAMP, 'w').write(recipes_stamp())
     return prepared()
@@ -101,9 +106,10 @@ def build_only(iso, orig_dir, out):
 def install(*extra):
     import toe_install
     game,rest=resolve_game(list(extra))
-    if not game:return 1
-    if not prepare():return 1
-    return call(toe_install.main,'install',*rest)
+    if not game:PROG.banner('INSTALLATION CANCELLED','No game folder selected. Nothing installed.');return 1
+    with PROG.Plan(['Prepare PSP audio','Build and install voice banks']) as plan:
+        if not plan.run('Prepare PSP audio',prepare,bool):return 1
+        return plan.run('Build and install voice banks',lambda:call(toe_install.main,'install',*rest))
 
 def simple(modname, *args):
     mod = __import__(modname)
@@ -172,64 +178,77 @@ def resolve_game(rest):
 def install_all(*args):
     import toe_install, toe_extras
     o, rest = parse_opts(list(args)); game, rest = resolve_game(rest)
-    if not game:return 1
+    if not game:PROG.banner('INSTALLATION CANCELLED','No game folder selected. Nothing installed.');return 1
     v = vgaudio()
-    if not v: return 1
+    if not v:PROG.banner('INSTALLATION NOT COMPLETED','VGAudio tool unavailable. Nothing installed.');return 1
     if o['disc']: get_disc(o['disc'])
     ff = None
     if o['movies'] or o['opening']:
         ff = o['ffmpeg'] or toe_extras.find_ffmpeg()
         if not ff:
-            print('\nffmpeg was not provided, so NOTHING was installed. Place the ffmpeg folder next to this program and run again, or choose "INSTALL without videos" in the menu.'); return 1
-        if not get_disc():print('Cancelled: no PSP disc image selected. Nothing installed.');return 1
+            print('\nffmpeg was not provided. Run again or choose INSTALL without videos.');PROG.banner('INSTALLATION CANCELLED','FFmpeg not selected. Nothing installed.');return 1
+        if not get_disc():PROG.banner('INSTALLATION CANCELLED','No PSP disc image selected. Nothing installed.');return 1
     toe_install.MUTE = o['mute']; toe_install.VGAUDIO = v; V090.UNMUTE = set(o['keep'])
     print('\nOptions: mute remaster-only skits = %s | cutscene movie audio = %s | restored opening = %s | title-logo change = always' % tuple('ON' if x else 'off' for x in (o['mute'], o['movies'], o['opening'])))
     print('Cless / Arche / Sekundes / Valkyrie voices + hit/damage sounds: ' + (', '.join('%s=%s' % (g.capitalize(), 'remaster (not muted)' if g in o['keep'] else 'muted (as in the PSP)') for g in V090.GRUPOS)))
-    print('\n--- Voices ---')
-    rv = install(*rest)
-    if rv: print('\nThe voices were NOT installed, so the other steps were skipped.'); return rv
-    print('\n--- Title logo ---')
-    rl = logo_safe('install', *rest)
-    rm = ro = None
-    if ff and o['movies']:
-        print('\n--- Cutscene movie audio (01, 15, 24) ---')
-        try: rm = toe_extras.install_movies(game, get_disc(), ff, v)
-        except Exception as e: print('Movie step failed: %s' % e); rm = 1
-    if ff and o['opening']:
-        print('\n--- Restored opening (takes several minutes) ---')
-        try: ro = toe_extras.install_opening(game, get_disc(), ff, v)
-        except Exception as e: print('Opening step failed: %s' % e); ro = 1
-    st = lambda r, name: '%s %s' % (name, 'skipped' if r is None else ('OK' if r == 0 else 'FAILED (see above)'))
-    print('\nSUMMARY:  voices OK | %s | %s | %s | %s' % ('skits muted' if o['mute'] else 'skits kept', st(rl, 'logo'), st(rm, 'movies'), st(ro, 'opening')))
-    return 0
+    labels=['Prepare PSP audio','Build and install voice banks','Title logo']
+    if ff and o['movies']:labels.append('Cutscene movies')
+    if ff and o['opening']:labels.append('Restored opening')
+    with PROG.Plan(labels) as plan:
+        if not plan.run('Prepare PSP audio',prepare,bool):
+            print('Preparation did not complete; nothing installed.');return 1
+        rv=plan.run('Build and install voice banks',lambda:call(toe_install.main,'install',*rest))
+        if rv:print('Voices not installed; remaining phases were skipped.');return rv
+        rl=plan.run('Title logo',lambda:logo_safe('install',*rest))
+        rm=ro=None
+        def movies():
+            try:return toe_extras.install_movies(game,get_disc(),ff,v)
+            except Exception as e:print('Movie step failed: %s'%e);return 1
+        def opening():
+            try:return toe_extras.install_opening(game,get_disc(),ff,v)
+            except Exception as e:print('Opening step failed: %s'%e);return 1
+        if ff and o['movies']:rm=plan.run('Cutscene movies',movies)
+        if ff and o['opening']:ro=plan.run('Restored opening',opening)
+        st = lambda r, name: '%s %s' % (name, 'skipped' if r is None else ('OK' if r == 0 else 'FAILED (see above)'))
+        print('\nSUMMARY:  voices OK | %s | %s | %s | %s' % ('skits muted' if o['mute'] else 'skits kept', st(rl, 'logo'), st(rm, 'movies'), st(ro, 'opening')))
+        return 0 if rl==0 and rm in (None,0) and ro in (None,0) else 1
+
 
 def restore_all(*args):
+    t0=time.monotonic()
     import toe_install, toe_extras
     o, rest = parse_opts(list(args)); game, rest = resolve_game(rest)
-    if not game:return 1
+    if not game:PROG.banner('RESTORE CANCELLED','No game folder selected.');return 1
     rv = call(toe_install.main, 'restore', *rest)
     print('\n--- Title logo ---')
-    if os.path.isdir(os.path.join(WORK, 'backup_logo')): rl = logo_safe('restore', *rest)
+    logo_available=os.path.isdir(os.path.join(WORK,'backup_logo'))
+    if logo_available: rl = logo_safe('restore', *rest)
     else: print('No logo backup found next to this program; the logo was left as it is.'); rl = 0
     print('\n--- Cutscene movies and opening ---')
     rm = toe_extras.restore_movies(game); ro = toe_extras.restore_opening(game)
     print('\nSUMMARY:  voices %s | logo %s | movies %s | opening %s' % tuple('RESTORED' if r == 0 else 'NOT restored (see above)' for r in (rv, rl, rm, ro)))
-    return rv or rl or rm or ro
+    result=rv or rl or rm or ro
+    if result:PROG.banner('RESTORE FINISHED WITH ERRORS','Read the summary above; use Steam integrity verification if needed.',time.monotonic()-t0)
+    elif not logo_available:PROG.banner('RESTORE FINISHED','Available steps completed; logo left unchanged (no backup).',time.monotonic()-t0)
+    else:PROG.banner('RESTORE COMPLETE','All requested restore steps completed.',time.monotonic()-t0)
+    return result
 
 def status(*extra):
+    t0=time.monotonic()
     import toe_install, toe_extras
     game,rest=resolve_game(list(extra))
-    if not game:return 1
+    if not game:PROG.banner('STATUS CANCELLED','No game folder selected.');return 1
     rv = call(toe_install.main,'status',*rest)
     print('  title logo backup: ' + ('exists (logo was installed by this tool)' if os.path.isdir(os.path.join(WORK, 'backup_logo')) else 'none'))
     try:
         md = toe_extras.movie_dir(game); fl = os.listdir(md)
         print('  movie backups: ' + (', '.join(sorted(f.split(toe_extras.SUF_VID+'.')[0] for f in fl if toe_extras.SUF_VID+'.' in f)) or 'none') + ' | opening backup: ' + ('exists' if any(f.startswith('op.pmf.dat'+toe_extras.SUF_OP+'.') for f in fl) else 'none'))
     except Exception: pass
+    PROG.banner('STATUS CHECK COMPLETE' if rv==0 else 'STATUS CHECK FAILED','See the bank and backup results above.',time.monotonic()-t0)
     return rv
 
 MENU = '''
- TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES v1.1.0 (revision 2)
+ TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES v1.1.1 (progress preview)
  -----------------------------------------------------
   1  INSTALL - complete: voices + title logo + cutscene movies + original opening
             (needs ffmpeg and takes several minutes)

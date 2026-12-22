@@ -2,6 +2,7 @@
 """build090.py - monta Vo.acb / Vo.awb (eventos EM, skits H, batalha vc) a partir dos ORIGINAIS do jogo e de uma lista de itens.
 items: lista de (cue, arquivo_hca_claro, arquivo_wav). Troca o payload (cifra 56), NumSamples, SamplingRate, NumChannels e Length.
 Nunca altera os arquivos de entrada."""
+import toe_progress as P
 import sys, os, hashlib, collections
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.path.insert(0, os.path.join(here, 'lib'))
 import utf, afs2, afs2b, enc_vga
@@ -19,7 +20,7 @@ def build_vo(src, out, items, quiet=False):
     mem = afs2.parse_afs2(R['AwbFile'][1]); assert mem['ids']==list(range(mem['cnt'])); mpl = [R['AwbFile'][1][s:e] for s, e in mem['ents']]
     st = afs2.parse_afs2(awb); assert hashlib.md5(awb).digest()==utf.parse(R['StreamAwbHash'][1]).rows[0]['Hash'][1]; spl = [awb[s:e] for s, e in st['ents']]
     erros = []; usados = {}; log = []
-    for cue, hcaf, wavf in items:
+    for cue,hcaf,wavf in P.track(items,'Rebuild Vo cue mapping','cues'):
         if cue not in n2c: erros.append('cue inexistente: ' + cue); continue
         cr = ct.rows[n2c[cue]]; wi = cr['ReferenceIndex']; w = wt.rows[wi]
         if cr['ReferenceType'] != 3: erros.append('%s: ReferenceType %s' % (cue, cr['ReferenceType'])); continue

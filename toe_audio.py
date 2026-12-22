@@ -4,6 +4,7 @@
 (temporary folders on your computer).
 Usage: python toe_audio.py [psp_streams_folder] [recipe.csv] [wav_output_folder]
 """
+import toe_progress as P
 import os, sys, csv, struct, wave
 from toe_paths import RES, WORK
 F = [(0, 0), (60, 0), (115, -52), (98, -55), (122, -60)]
@@ -72,7 +73,7 @@ def eventos(ps, out):
 def s00(ps, rec, out):
     """48 S00 waveforms: 36 normal hit/damage from b_us + 8 Valkyrie from S00.see (bank=see) + 12 silent (bank=mudo)."""
     os.makedirs(out, exist_ok=True); n = 0
-    for r in csv.DictReader(open(rec, encoding='utf-8-sig')):
+    for r in P.track(csv.DictReader(open(rec,encoding='utf-8-sig')),'Decode S00 hit/damage sounds','WAV files'):
         esp = int(r['expected_samples'])
         if r['bank'] == 'mudo':   # slot vazio no PSP: silencio com a duracao original
             gravar(os.path.join(out, 'S00_%s.wav' % r['awb_id']), [0] * esp); n += 1; continue

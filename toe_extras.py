@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """toe_extras.py - extra steps of the single patcher: mute the remaster-only skits, cutscene-movie audio, restored opening.
 Everything is generated on YOUR computer from YOUR game and YOUR PSP disc. Nothing from the game/PSP is distributed."""
+import toe_progress as P
 import os, sys, re, csv, struct, hashlib, shutil, subprocess, tempfile, types, wave, json, toe_compat as C
 from toe_paths import RES, WORK
 sys.path.insert(0, os.path.join(RES, 'lib')); sys.path.insert(0, RES)
@@ -148,7 +149,7 @@ def install_movies(game, disc, ffmpeg, vgaudio):
     ns = types.SimpleNamespace(recipe=os.path.join(RES, 'RECEITA_VIDEOS_090.csv'), game_dir=md, out=out, iso=disc, psp_dir=None, ffmpeg=ffmpeg, vgaudio=vgaudio)
     toe_videos.build(ns)
     n = 0
-    for fn in sorted(os.listdir(out)) if os.path.isdir(out) else []:
+    for fn in P.track(sorted(os.listdir(out)) if os.path.isdir(out) else [],'Install verified cutscene movies','files'):
         if fn in stock and install_movie_output(game,fn,os.path.join(out,fn),stock[fn],SUF_VID):n+=1
     shutil.rmtree(out, ignore_errors=True)
     print('Cutscene movies updated: %d file(s). Backups end in %s.' % (n, SUF_VID)); return 0 if n==len(stock) else 1
@@ -168,9 +169,12 @@ def install_opening(game, disc, ffmpeg, vgaudio, jobs=2):
     get = toe_videos.open_psp(types.SimpleNamespace(iso=disc, psp_dir=None))
     psp = os.path.join(work, 'op_psp.pmf'); open(psp, 'wb').write(get('op'))
     a = types.SimpleNamespace(work=work, game_pmf=src, psp_pmf=psp, pc_ivf=None, edl=os.path.join(RES, 'edl_final.json'), ffmpeg=ffmpeg, vgaudio=vgaudio, jobs=jobs)
-    for step in (A.step_pcvideo, A.step_audio, A.step_video, A.step_mux): step(a)
+    steps=[('Extract existing opening video',A.step_pcvideo),('Decode and encode original opening audio',A.step_audio),('Assemble original opening video',A.step_video),('Mux and verify final opening',A.step_mux)]
+    for label,step in P.track(steps,'Opening construction','steps'):
+        with P.Activity(label):step(a)
     out = os.path.join(work, 'op.pmf.dat')
-    if not install_movie_output(game,'op.pmf.dat',out,ORIG_OP_SHA,SUF_OP):return 1
+    with P.Activity('Install and verify restored opening'):
+        if not install_movie_output(game,'op.pmf.dat',out,ORIG_OP_SHA,SUF_OP):return 1
     shutil.rmtree(work, ignore_errors=True)
     print('Restored opening installed. Backup: op.pmf.dat' + SUF_OP); return 0
 
