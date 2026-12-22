@@ -10,7 +10,9 @@ no game, PSP, audio, video or image file is distributed here.
 
 *Tales of Eternia is known in the US PS1 release as Tales of Destiny II. The voices restored here come from the PSP version.*
 
-**Current version:** 1.1.0 – compatibility update for Steam build 27064864; the original Steam 2.1.0 build 26274855 remains supported. See [Releases](https://github.com/Old4444/toe-remastered-restored-voices/releases) and [STATUS.md](https://github.com/Old4444/toe-remastered-restored-voices/blob/main/STATUS.md) for restoration details and known limits.
+**Current version:** 1.1.0 (revision 2) – Windows native picker hotfix, retaining compatibility for Steam build 27064864; the original Steam 2.1.0 build 26274855 remains supported. See [Releases](https://github.com/Old4444/toe-remastered-restored-voices/releases) and [STATUS.md](https://github.com/Old4444/toe-remastered-restored-voices/blob/main/STATUS.md) for restoration details and known limits.
+
+> **v1.1.0 revision 2 picker fix:** PSP ISO/CSO, game folder (when automatic Steam detection fails), and FFmpeg are selected in native Windows Explorer dialogs. Cancelling safely returns without typing a terminal path.
 
 ## About this release
 

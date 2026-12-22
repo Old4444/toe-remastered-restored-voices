@@ -82,7 +82,8 @@ def main():
         compor(Image.open(args[1])).save(args[2]); print('preview written'); return 0
     import toe_install as I
     game = args[args.index('--game') + 1].strip().strip('"') if '--game' in args else I.achar_jogo()
-    if not game: game = input('Paste the game folder: ').strip().strip('"')
+    if not game:game=I.pick_game()
+    if not game:print('Cancelled: game folder not selected.');return 1
     aa = os.path.join(game, AA)
     if not os.path.isdir(aa): print('ERROR: not found: ' + aa); return 1
     print('Game: ' + game)

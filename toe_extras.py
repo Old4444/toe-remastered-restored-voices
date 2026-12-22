@@ -74,7 +74,7 @@ def mute_skits(out_dir, vgaudio):
     print('  muted %d remaster-only skit lines (same lengths).' % len(rows)); return 0
 
 # ------------------------------------------------------------ ffmpeg
-def find_ffmpeg(ask=True):
+def find_ffmpeg(ask=True,force=False):
     """Looks for ffmpeg (LGPL build is enough): TOE_FFMPEG, next to the program, PATH. Otherwise asks once."""
     c = []
     if os.environ.get('TOE_FFMPEG'): c.append(os.environ['TOE_FFMPEG'])
@@ -87,19 +87,20 @@ def find_ffmpeg(ask=True):
             p = os.path.join(WORK, n, 'bin', 'ffmpeg.exe')
             if os.path.isdir(os.path.join(WORK, n)): c.append(p)
     except OSError: pass
-    for p in c:
-        if p and os.path.isfile(p): return p
+    if not force:
+        for p in c:
+            if p and os.path.isfile(p): return p
     if not ask: return None
     print('\nThis step needs ffmpeg (a free program; the "LGPL" build is enough). It is NOT included in this download.')
     print('Get it from https://github.com/BtbN/FFmpeg-Builds/releases/latest (file ffmpeg-n*-win64-lgpl-*.zip - NOT "winarm64"), unzip it anywhere, and select ffmpeg.exe (inside its "bin" folder).')
-    try:
-        import tkinter
-        from tkinter import filedialog
-        root = tkinter.Tk(); root.withdraw(); root.attributes('-topmost', True)
-        p = filedialog.askopenfilename(title='Select ffmpeg.exe (leave empty to skip)', filetypes=[('ffmpeg', 'ffmpeg.exe'), ('All files', '*.*')]); root.destroy()
-    except Exception:
-        p = input('Path to ffmpeg.exe (empty = skip): ').strip().strip('"')
-    return p if p and os.path.isfile(p) else None
+    import toe_dialog
+    while True:
+        try:p=toe_dialog.ffmpeg()
+        except OSError as e:
+            print('Could not open the Windows FFmpeg picker: '+str(e));return None
+        if not p:return None
+        if os.path.isfile(p) and os.path.basename(p).lower()=='ffmpeg.exe':return p
+        toe_dialog.notice('Please select the ffmpeg.exe file from the FFmpeg bin folder.')
 
 # ------------------------------------------------------------ cutscene movies (audio replaced by the PSP English audio)
 def movie_dir(game): return os.path.join(game, MOVIE_REL)

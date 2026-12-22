@@ -25,22 +25,15 @@ DISC = None
 FFMPEG = None
 
 def pick_disc():
-    try:
-        import tkinter
-        from tkinter import filedialog
-        root = tkinter.Tk(); root.withdraw(); root.attributes('-topmost', True)
-        p = filedialog.askopenfilename(title='Select your PSP disc image (Tales of Eternia, European release)',
-                                       filetypes=[('PSP disc image', '*.iso *.cso'), ('All files', '*.*')])
-        root.destroy()
-        if p: return p
-    except Exception:
-        pass
-    return input('Type or drag your PSP .iso/.cso file here and press Enter: ').strip().strip('"')
+    import toe_dialog
+    try:return toe_dialog.disc()
+    except OSError as e:
+        print('Could not open the Windows PSP disc picker: '+str(e));return None
 
 def get_disc(d=None):
     global DISC
-    if d: DISC = d.strip().strip('"')
-    if not DISC: DISC = pick_disc().strip().strip('"')
+    if d:DISC=d.strip().strip('"')
+    if not DISC:DISC=pick_disc()
     return DISC
 
 def vgaudio():
@@ -85,7 +78,8 @@ def prepare(disc=None):
     elif all(c == n for _, c, n in counts()):
         print('A previous preparation was found, but it was made with different recipes (an older version of this patcher). It will be redone.')
     disc = get_disc(disc)
-    if not disc or not os.path.isfile(disc): print('ERROR: file not found: ' + disc); return False
+    if not disc:print('Cancelled: no PSP disc image selected.');return False
+    if not os.path.isfile(disc):print('ERROR: file not found: '+disc);return False
     print('\nSTEP 1/3 - extracting the voices from your disc image')
     if call(toe_psp.main, disc, os.path.join(WORK, 'psp_streams')): print('Stopped.'); return False
     print('\nSTEP 2/3 - decoding and applying the recipes')
@@ -106,8 +100,10 @@ def build_only(iso, orig_dir, out):
 
 def install(*extra):
     import toe_install
-    if not prepare(): return 1
-    return call(toe_install.main, 'install', *extra)
+    game,rest=resolve_game(list(extra))
+    if not game:return 1
+    if not prepare():return 1
+    return call(toe_install.main,'install',*rest)
 
 def simple(modname, *args):
     mod = __import__(modname)
@@ -163,36 +159,20 @@ def parse_opts(args):
         else: rest.append(x)
     return o, rest
 
-def pick_game():
-    """Asks for the game folder (window; falls back to typing) until it contains the game's sound folder."""
-    import toe_install
-    ok = lambda g: bool(g) and os.path.isdir(os.path.join(g, toe_install.REL))
-    while True:
-        print('\nCould not find the game automatically. Select the game folder (the one named "%s" that contains "%s_Data").' % (toe_install.GAME, toe_install.GAME))
-        g = ''
-        try:
-            import tkinter
-            from tkinter import filedialog
-            root = tkinter.Tk(); root.withdraw(); root.attributes('-topmost', True)
-            g = filedialog.askdirectory(title='Select the Tales of Eternia Remastered game folder'); root.destroy()
-        except Exception:
-            g = input('Paste the game folder path: ').strip().strip('"')
-        g = os.path.normpath(g) if g else ''
-        if ok(g): return g
-        if not g: g = input('Paste the game folder path (empty = cancel): ').strip().strip('"')
-        if not g: raise SystemExit('Cancelled: game folder not selected.')
-        if ok(g): return g
-        print('That folder does not contain %s. Try again.' % toe_install.REL)
-
 def resolve_game(rest):
     import toe_install
-    if '--game' in rest: return rest[rest.index('--game') + 1].strip().strip('"'), rest
-    g = toe_install.achar_jogo() or pick_game()
-    return g, rest + ['--game', g]
+    if '--game' in rest:
+        game=rest[rest.index('--game')+1].strip().strip('"')
+        return game,rest
+    g=(None if '--choose-game' in rest else toe_install.achar_jogo()) or toe_install.pick_game()
+    if not g:
+        print('Cancelled: game folder not selected.');return None,rest
+    return g,[x for x in rest if x!='--choose-game']+['--game',g]
 
 def install_all(*args):
     import toe_install, toe_extras
     o, rest = parse_opts(list(args)); game, rest = resolve_game(rest)
+    if not game:return 1
     v = vgaudio()
     if not v: return 1
     if o['disc']: get_disc(o['disc'])
@@ -201,6 +181,7 @@ def install_all(*args):
         ff = o['ffmpeg'] or toe_extras.find_ffmpeg()
         if not ff:
             print('\nffmpeg was not provided, so NOTHING was installed. Place the ffmpeg folder next to this program and run again, or choose "INSTALL without videos" in the menu.'); return 1
+        if not get_disc():print('Cancelled: no PSP disc image selected. Nothing installed.');return 1
     toe_install.MUTE = o['mute']; toe_install.VGAUDIO = v; V090.UNMUTE = set(o['keep'])
     print('\nOptions: mute remaster-only skits = %s | cutscene movie audio = %s | restored opening = %s | title-logo change = always' % tuple('ON' if x else 'off' for x in (o['mute'], o['movies'], o['opening'])))
     print('Cless / Arche / Sekundes / Valkyrie voices + hit/damage sounds: ' + (', '.join('%s=%s' % (g.capitalize(), 'remaster (not muted)' if g in o['keep'] else 'muted (as in the PSP)') for g in V090.GRUPOS)))
@@ -225,6 +206,7 @@ def install_all(*args):
 def restore_all(*args):
     import toe_install, toe_extras
     o, rest = parse_opts(list(args)); game, rest = resolve_game(rest)
+    if not game:return 1
     rv = call(toe_install.main, 'restore', *rest)
     print('\n--- Title logo ---')
     if os.path.isdir(os.path.join(WORK, 'backup_logo')): rl = logo_safe('restore', *rest)
@@ -236,16 +218,18 @@ def restore_all(*args):
 
 def status(*extra):
     import toe_install, toe_extras
-    rv = call(toe_install.main, 'status', *extra)
+    game,rest=resolve_game(list(extra))
+    if not game:return 1
+    rv = call(toe_install.main,'status',*rest)
     print('  title logo backup: ' + ('exists (logo was installed by this tool)' if os.path.isdir(os.path.join(WORK, 'backup_logo')) else 'none'))
     try:
-        md = toe_extras.movie_dir(resolve_game(list(extra))[0]); fl = os.listdir(md)
+        md = toe_extras.movie_dir(game); fl = os.listdir(md)
         print('  movie backups: ' + (', '.join(sorted(f.split(toe_extras.SUF_VID+'.')[0] for f in fl if toe_extras.SUF_VID+'.' in f)) or 'none') + ' | opening backup: ' + ('exists' if any(f.startswith('op.pmf.dat'+toe_extras.SUF_OP+'.') for f in fl) else 'none'))
     except Exception: pass
     return rv
 
 MENU = '''
- TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES v1.1.0
+ TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES v1.1.0 (revision 2)
  -----------------------------------------------------
   1  INSTALL - complete: voices + title logo + cutscene movies + original opening
             (needs ffmpeg and takes several minutes)
@@ -264,6 +248,13 @@ def main():
     a = sys.argv[1:]
     if a:
         c, rest = a[0], a[1:]
+        if c == 'select-path' and len(rest)==1:
+            import toe_install,toe_extras
+            pick={'game':toe_install.pick_game,'disc':pick_disc,'ffmpeg':lambda:toe_extras.find_ffmpeg(force=True)}
+            if rest[0] not in pick:return 2
+            selected=pick[rest[0]]()
+            print('Selected: '+selected if selected else 'Cancelled: no path selected.')
+            return 0 if selected else 1
         if c == 'prepare': return 0 if prepare(rest[0] if rest else None) else 1
         if c == 'build': return build_only(*rest)
         if c == 'install': return install_all(*rest)

@@ -21,30 +21,72 @@ def sha_arq(p):
         for b in iter(lambda: f.read(1 << 22), b''): h.update(b)
     return h.hexdigest()
 
-def achar_jogo():
-    cands = []
-    for r in (os.environ.get('ProgramFiles(x86)'), os.environ.get('ProgramFiles'), 'C:\\Program Files (x86)', 'C:\\Program Files'):
-        if r: cands.append(os.path.join(r, 'Steam'))
+def valid_game(game):
+    return bool(game) and all(os.path.isfile(os.path.join(game,REL,x)) for x in ARQS)
+
+def steam_roots():
+    cands=[]
+    for r in (os.environ.get('ProgramFiles(x86)'),os.environ.get('ProgramFiles'),r'C:\Program Files (x86)',r'C:\Program Files'):
+        if r:cands.append(os.path.join(r,'Steam'))
     try:
         import winreg
-        for hive, key in ((winreg.HKEY_CURRENT_USER, r'Software\Valve\Steam'), (winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WOW6432Node\Valve\Steam')):
+        for hive,key in ((winreg.HKEY_CURRENT_USER,r'Software\Valve\Steam'),(winreg.HKEY_LOCAL_MACHINE,r'SOFTWARE\WOW6432Node\Valve\Steam'),(winreg.HKEY_LOCAL_MACHINE,r'SOFTWARE\Valve\Steam')):
             try:
-                with winreg.OpenKey(hive, key) as k:
-                    for nome in ('SteamPath', 'InstallPath'):
-                        try: cands.append(winreg.QueryValueEx(k, nome)[0])
-                        except OSError: pass
-            except OSError: pass
-    except ImportError: pass
-    libs = []
+                with winreg.OpenKey(hive,key) as k:
+                    for name in ('SteamPath','InstallPath'):
+                        try:cands.append(winreg.QueryValueEx(k,name)[0])
+                        except OSError:pass
+            except OSError:pass
+    except ImportError:pass
+    return cands
+
+def achar_jogo(roots=None):
+    """Find the actual Steam library, even if moved to another drive.
+
+    Prefer an installed app manifest with all required banks; if several
+    valid copies exist, select the newest manifest (or ask if tied).
+    """
+    cands=list(steam_roots() if roots is None else roots)
     for c in list(cands):
-        v = os.path.join(c, 'steamapps', 'libraryfolders.vdf')
-        if os.path.isfile(v):
-            for m in re.findall(r'"path"\s+"([^"]+)"', open(v, encoding='utf-8', errors='ignore').read()):
-                cands.append(m.replace('\\\\', '\\'))
+        try:
+            with open(os.path.join(c,'steamapps','libraryfolders.vdf'),encoding='utf-8',errors='ignore') as f:data=f.read()
+        except OSError:continue
+        for m in re.findall(r'"path"\s+"([^"]+)"',data):
+            cands.append(m.replace('\\\\','\\'))
+    seen=set();installed=[];fallback=[]
     for c in cands:
-        g = os.path.join(c, 'steamapps', 'common', GAME)
-        if os.path.isdir(os.path.join(g, REL)): return g
-    return None
+        canon=os.path.normcase(os.path.abspath(c))
+        if canon in seen:continue
+        seen.add(canon)
+        g=os.path.join(c,'steamapps','common',GAME)
+        try:
+            with open(os.path.join(c,'steamapps','appmanifest_3470960.acf'),encoding='utf-8',errors='ignore') as f:data=f.read()
+        except OSError:
+            if valid_game(g):fallback.append(g)
+            continue
+        folder=re.search(r'"installdir"\s+"([^"]+)"',data)
+        if not folder or folder.group(1)!=GAME:continue
+        flags=re.search(r'"StateFlags"\s+"(\d+)"',data)
+        if flags and not (int(flags.group(1))&4):continue
+        if not valid_game(g):continue
+        updated=re.search(r'"lastupdated"\s+"(\d+)"',data,re.IGNORECASE)
+        installed.append((int(updated.group(1)) if updated else 0,g))
+    if installed:
+        installed.sort(reverse=True)
+        if len(installed)==1 or installed[0][0]>installed[1][0]:return installed[0][1]
+        return None
+    return fallback[0] if len(fallback)==1 else None
+
+def pick_game():
+    import toe_dialog
+    while True:
+        try:g=toe_dialog.game()
+        except OSError as e:
+            print('Could not open the Windows game folder picker: '+str(e));return None
+        if not g:return None
+        g=os.path.normpath(g)
+        if valid_game(g):return g
+        toe_dialog.notice('This folder does not contain the required game audio banks. Please select the Tales of Eternia Remastered installation folder.')
 
 def state_path(snd): return os.path.join(snd, 'ToePatcher.install.json')
 
@@ -90,7 +132,8 @@ def main():
     cmd=args[0]; game=None; orig_dir=None
     if '--game' in args: game=args[args.index('--game')+1].strip().strip('"')
     if '--orig' in args: orig_dir=args[args.index('--orig')+1].strip().strip('"')
-    game=game or achar_jogo() or input('Paste the game folder: ').strip().strip('"')
+    game=game or (None if '--choose-game' in args else achar_jogo()) or pick_game()
+    if not game:print('Cancelled: game folder not selected.');return 1
     snd=os.path.join(game,REL)
     if any(not os.path.isfile(os.path.join(snd,x)) for x in ARQS):
         print('ERROR: missing game banks.'); return 1
