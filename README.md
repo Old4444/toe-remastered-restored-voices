@@ -2,13 +2,15 @@
 
 # Tales of Eternia Remastered – Original English Voice Restoration
 
+> **Game updates and compatibility:** The installer asks you to confirm that your Steam files are clean (freshly installed or verified). Unknown future updates are experimental: they are accepted only when the bank structures, cue and slot mappings and archive checks match. This does not guarantee in-game compatibility. Unknown logo bundles or movie assets are skipped. Never restore an older build's backup over an updated game; verify integrity in Steam instead. The previous v0.9.0 and v1.0.0 releases were designed for game version 2.1.0; TEST 0.1 was designed for 2.0.0.
+
 Puts the original **PSP English voice acting** back into *Tales of Eternia Remastered* (Steam).
 The patcher builds everything on **your PC**, from **your own** Steam game and **your own** European PSP disc image –
 no game, PSP, audio, video or image file is distributed here.
 
 *Tales of Eternia is known in the US PS1 release as Tales of Destiny II. The voices restored here come from the PSP version.*
 
-**Current version:** 1.0 – the final and most complete version *(updates only if serious bugs appear; no promises)*. See [Releases](https://github.com/Old4444/toe-remastered-restored-voices/releases) and [STATUS.md](https://github.com/Old4444/toe-remastered-restored-voices/blob/main/STATUS.md) for what is confirmed and what still needs testers.
+**Current version:** 1.1.0 – compatibility update for Steam build 27064864; the original Steam 2.1.0 build 26274855 remains supported. See [Releases](https://github.com/Old4444/toe-remastered-restored-voices/releases) and [STATUS.md](https://github.com/Old4444/toe-remastered-restored-voices/blob/main/STATUS.md) for restoration details and known limits.
 
 ## About this release
 
@@ -56,7 +58,7 @@ To undo everything: run the patcher again and choose **3 – RESTORE**. Steam's 
 
 ## Requirements
 
-- Windows and the Steam game *Tales of Eternia Remastered* (unmodified – use *Verify integrity* first). Tested up to game version **2.1.0**.
+- Windows and the Steam game *Tales of Eternia Remastered* (unmodified – use *Verify integrity* first). Supported original bank sets: Steam 2.1.0 (build 26274855) and December 22 update (build 27064864).
 - Your own dump of the **European PSP release (ULES-00176)**. Please do not ask for, or post, links to dumps here.
 - `ffmpeg` only for the complete install (option 1). Nothing else needs to be installed. (`VGAudioCli`, included, may need .NET Framework 4.5.1+ – *inference, not verified on every PC*.)
 

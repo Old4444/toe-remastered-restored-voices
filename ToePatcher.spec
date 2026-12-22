@@ -3,7 +3,7 @@ from PyInstaller.utils.hooks import collect_all
 
 datas = [('RECEITA_EVENTOS.csv', '.'), ('RECEITA_H.csv', '.'), ('RECEITA_BATALHA_090.csv', '.'), ('recipe_s00.csv', '.'), ('OPCOES_MUDOS.csv', '.'), ('RECEITA_VIDEOS_090.csv', '.'), ('edl_final.json', '.'), ('fonts', 'fonts'), ('tools', 'tools')]
 binaries = []
-hiddenimports = ['utf', 'afs2', 'afs2b', 'enc_vga', 'hcadec', 'seyfert', 'toe_extras', 'toe_videos', 'toe_abertura', 'usm_own', 'usm_templates', 'toe_voices090', 'toe_build', 'build090', 'toe_install', 'toe_logo', 'toe_psp', 'toe_audio', 'psx_decode']
+hiddenimports = ['toe_compat', 'utf', 'afs2', 'afs2b', 'enc_vga', 'hcadec', 'seyfert', 'toe_extras', 'toe_videos', 'toe_abertura', 'usm_own', 'usm_templates', 'toe_voices090', 'toe_build', 'build090', 'toe_install', 'toe_logo', 'toe_psp', 'toe_audio', 'psx_decode']
 tmp_ret = collect_all('UnityPy')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 tmp_ret = collect_all('archspec')

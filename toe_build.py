@@ -9,7 +9,7 @@ Never modifies the input files.
 import sys, os, csv, hashlib, wave, collections
 from toe_paths import RES, WORK
 sys.path.insert(0, os.path.join(RES, 'lib'))
-import utf, afs2, afs2b, enc_vga
+import utf, afs2, afs2b, enc_vga, toe_compat
 
 ORIG = {'Vo.acb': '7c9b0d532912b31701b7a79c7e1ce25e23754120ad16d0d2b99f2b5ff5efffff',
         'Vo.awb': 'ae7d6d7c021362b3cb4825d7bc5cb688ee0cd2ce3879762e43504b6aa3e59de7',
@@ -61,7 +61,7 @@ def cortar_frames(clear, max_bytes):
 def build_s00(src, out, hca_dir, wav_dir, rec):
     """S00 (battle sound effects): 52 normal-hit/damage waveforms; replaces in-memory payloads (subkey 60381)."""
     acb = open(os.path.join(src, S00), 'rb').read()
-    if sha(acb) != ORIG[S00]: print('ERROR: the input S00 is not the ORIGINAL.'); return 1
+    if not toe_compat.accepted(S00, sha(acb)): print('ERROR: the input S00 is not the ORIGINAL.'); return 1
     t = utf.parse(acb); R = t.rows[0]
     wt = utf.parse(R['WaveformTable'][1]); ct = utf.parse(R['CueTable'][1]); cn = utf.parse(R['CueNameTable'][1])
     n2c = {utf.sget(cn, r['CueName']): r['CueIndex'] for r in cn.rows}
@@ -69,7 +69,7 @@ def build_s00(src, out, hca_dir, wav_dir, rec):
     log = []
     for r in csv.DictReader(open(rec, encoding='utf-8-sig')):
         aid, wi = int(r['awb_id']), int(r['waveform']); w = wt.rows[wi]
-        assert w['MemoryAwbId'] == aid and w['Streaming'] == 0, 'S00: unexpected waveform %s' % r['awb_id']
+        assert mem['ids'][aid] == aid and w['MemoryAwbId'] == aid and w['Streaming'] == 0, 'S00: unexpected waveform %s' % r['awb_id']
         hf = os.path.join(hca_dir, 'S00_%d.hca' % aid)
         if not os.path.exists(hf): print('ERROR: missing ' + hf); return 1
         ns = nsamples(os.path.join(wav_dir, 'S00_%d.wav' % aid))
@@ -80,7 +80,9 @@ def build_s00(src, out, hca_dir, wav_dir, rec):
             print('  note: S00 %d - the PSP clip is longer than the original slot; trimmed to %d frames (expected)' % (aid, nfr))
         assert len(hca) <= slot, 'S00 %d: payload larger than its slot' % aid
         hca = hca + b'\0' * (slot - len(hca)); mpl[aid] = hca; w['NumSamples'] = ns
-        for c in r['cues'].split(';'): ct.rows[n2c[c]]['Length'] = int(ns * 1000 / 44100)
+        for c in r['cues'].split(';'):
+            assert c in n2c, 'S00: missing cue: ' + c
+            ct.rows[n2c[c]]['Length'] = int(ns * 1000 / 44100)
         log.append((r['cues'], 's00', wi, aid, len(hca), sha(hca)))
     # S00: write DIRECTLY into the original bytes (utf.build would rewrite the file and change its size; the game freezes on the title screen otherwise)
     import struct

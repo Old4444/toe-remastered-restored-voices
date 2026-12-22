@@ -66,7 +66,7 @@ RECIPES = ('RECEITA_EVENTOS.csv', 'RECEITA_H.csv', 'RECEITA_BATALHA_090.csv', 'r
 
 def recipes_stamp():
     """SHA-256 of the recipe tables. A preparation made with other recipes (or by an older version) must not be reused."""
-    h = hashlib.sha256(b'toe-1.0')
+    h = hashlib.sha256(b'toe-1.1')
     for f in RECIPES: h.update(open(os.path.join(RES, f), 'rb').read())
     return h.hexdigest()
 
@@ -240,12 +240,12 @@ def status(*extra):
     print('  title logo backup: ' + ('exists (logo was installed by this tool)' if os.path.isdir(os.path.join(WORK, 'backup_logo')) else 'none'))
     try:
         md = toe_extras.movie_dir(resolve_game(list(extra))[0]); fl = os.listdir(md)
-        print('  movie backups: ' + (', '.join(sorted(f[:-8] for f in fl if f.endswith(toe_extras.SUF_VID))) or 'none') + ' | opening backup: ' + ('exists' if 'op.pmf.dat' + toe_extras.SUF_OP in fl else 'none'))
+        print('  movie backups: ' + (', '.join(sorted(f.split(toe_extras.SUF_VID+'.')[0] for f in fl if toe_extras.SUF_VID+'.' in f)) or 'none') + ' | opening backup: ' + ('exists' if any(f.startswith('op.pmf.dat'+toe_extras.SUF_OP+'.') for f in fl) else 'none'))
     except Exception: pass
     return rv
 
 MENU = '''
- TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES
+ TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES v1.1.0
  -----------------------------------------------------
   1  INSTALL - complete: voices + title logo + cutscene movies + original opening
             (needs ffmpeg and takes several minutes)

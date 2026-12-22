@@ -6,17 +6,18 @@ import sys, os, hashlib, collections
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.path.insert(0, os.path.join(here, 'lib'))
 import utf, afs2, afs2b, enc_vga
 import toe_build as B
+import toe_compat
 sha = B.sha
 
 def build_vo(src, out, items, quiet=False):
     acb = open(os.path.join(src, 'Vo.acb'), 'rb').read(); awb = open(os.path.join(src, 'Vo.awb'), 'rb').read()
-    if sha(acb) != B.ORIG['Vo.acb'] or sha(awb) != B.ORIG['Vo.awb']:
+    if not toe_compat.accepted('Vo.acb',sha(acb)) or not toe_compat.accepted('Vo.awb',sha(awb)):
         return 'ERRO: Vo.acb/Vo.awb de entrada nao sao os ORIGINAIS do jogo.'
     t = utf.parse(acb); R = t.rows[0]
     wt = utf.parse(R['WaveformTable'][1]); ct = utf.parse(R['CueTable'][1]); cn = utf.parse(R['CueNameTable'][1])
     n2c = {utf.sget(cn, r['CueName']): r['CueIndex'] for r in cn.rows}
-    mem = afs2.parse_afs2(R['AwbFile'][1]); mpl = [R['AwbFile'][1][s:e] for s, e in mem['ents']]
-    st = afs2.parse_afs2(awb); spl = [awb[s:e] for s, e in st['ents']]
+    mem = afs2.parse_afs2(R['AwbFile'][1]); assert mem['ids']==list(range(mem['cnt'])); mpl = [R['AwbFile'][1][s:e] for s, e in mem['ents']]
+    st = afs2.parse_afs2(awb); assert hashlib.md5(awb).digest()==utf.parse(R['StreamAwbHash'][1]).rows[0]['Hash'][1]; spl = [awb[s:e] for s, e in st['ents']]
     erros = []; usados = {}; log = []
     for cue, hcaf, wavf in items:
         if cue not in n2c: erros.append('cue inexistente: ' + cue); continue

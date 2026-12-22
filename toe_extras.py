@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """toe_extras.py - extra steps of the single patcher: mute the remaster-only skits, cutscene-movie audio, restored opening.
 Everything is generated on YOUR computer from YOUR game and YOUR PSP disc. Nothing from the game/PSP is distributed."""
-import os, sys, re, csv, struct, hashlib, shutil, subprocess, tempfile, types, wave
+import os, sys, re, csv, struct, hashlib, shutil, subprocess, tempfile, types, wave, json, toe_compat as C
 from toe_paths import RES, WORK
 sys.path.insert(0, os.path.join(RES, 'lib')); sys.path.insert(0, RES)
 
@@ -104,49 +104,74 @@ def find_ffmpeg(ask=True):
 # ------------------------------------------------------------ cutscene movies (audio replaced by the PSP English audio)
 def movie_dir(game): return os.path.join(game, MOVIE_REL)
 
+def movie_stock():
+    with open(os.path.join(RES,'RECEITA_VIDEOS_090.csv'),encoding='utf-8-sig') as f:
+        return {r['movie_file']:r['sha256'] for r in csv.DictReader(f)}
+
+def install_movie_output(game, name, out, stock, suffix):
+    import toe_install as I
+    gp=os.path.join(movie_dir(game),name); build=C.steam_build(game)
+    if not os.path.isfile(gp) or sha_file(gp)!=stock:
+        print('STOPPED: not a known original movie: '+name);return False
+    bk=gp+suffix+'.'+(build or 'stock')+'.'+stock[:16]
+    if not os.path.exists(bk): I.copy_verified(gp,bk,stock)
+    if sha_file(bk)!=stock:return False
+    result=sha_file(out)
+    meta=gp+'.ToePatcher.json'
+    with open(meta+'.tmp','w',encoding='utf-8') as f:json.dump({'build':build,'original':stock,'installed':result,'backup':os.path.basename(bk)},f)
+    os.replace(meta+'.tmp',meta)
+    I.copy_verified(out,gp,result)
+    return True
+
+def restore_movie(game,name,stock,suffix):
+    import toe_install as I
+    gp=os.path.join(movie_dir(game),name); build=C.steam_build(game); meta=gp+'.ToePatcher.json'
+    if not os.path.isfile(gp):return False
+    if sha_file(gp)==stock:return True
+    try:
+        with open(meta,encoding='utf-8') as f:state=json.load(f)
+    except (OSError,ValueError):print('No verified movie record for '+name+'; use Steam verify.');return False
+    bk=gp+suffix+'.'+(build or 'stock')+'.'+stock[:16]
+    if state.get('build')!=build or state.get('original')!=stock or state.get('installed')!=sha_file(gp) or not os.path.isfile(bk) or sha_file(bk)!=stock:
+        print('STOPPED: movie/backup changed: '+name);return False
+    I.copy_verified(bk,gp,stock);return True
+
 def install_movies(game, disc, ffmpeg, vgaudio):
     import toe_videos
     md = movie_dir(game)
     if not os.path.isdir(md): print('Movie folder not found: ' + md); return 1
+    stock=movie_stock()
+    if any(not os.path.isfile(os.path.join(md,n)) or sha_file(os.path.join(md,n))!=h for n,h in stock.items()):
+        print('Unknown or modified original cutscene movie(s); skipped all.');return 1
     out = os.path.join(WORK, 'output_movies'); shutil.rmtree(out, ignore_errors=True)
     ns = types.SimpleNamespace(recipe=os.path.join(RES, 'RECEITA_VIDEOS_090.csv'), game_dir=md, out=out, iso=disc, psp_dir=None, ffmpeg=ffmpeg, vgaudio=vgaudio)
     toe_videos.build(ns)
     n = 0
     for fn in sorted(os.listdir(out)) if os.path.isdir(out) else []:
-        dst = os.path.join(md, fn); bk = dst + SUF_VID
-        if not os.path.exists(bk): shutil.copy2(dst, bk)
-        shutil.copy2(os.path.join(out, fn), dst + '.tmp'); os.replace(dst + '.tmp', dst); n += 1
+        if fn in stock and install_movie_output(game,fn,os.path.join(out,fn),stock[fn],SUF_VID):n+=1
     shutil.rmtree(out, ignore_errors=True)
-    print('Cutscene movies updated: %d file(s). Backups end in %s.' % (n, SUF_VID)); return 0 if n else 1
+    print('Cutscene movies updated: %d file(s). Backups end in %s.' % (n, SUF_VID)); return 0 if n==len(stock) else 1
 
 def restore_movies(game):
-    md = movie_dir(game); n = 0
-    if os.path.isdir(md):
-        for fn in os.listdir(md):
-            if fn.endswith(SUF_VID):
-                shutil.copy2(os.path.join(md, fn), os.path.join(md, fn[:-len(SUF_VID)] + '.tmp')); os.replace(os.path.join(md, fn[:-len(SUF_VID)] + '.tmp'), os.path.join(md, fn[:-len(SUF_VID)])); n += 1
-    print('Cutscene movies restored: %d file(s).' % n); return 0
+    results=[restore_movie(game,n,h,SUF_VID) for n,h in movie_stock().items()]
+    print('Cutscene movies original/restored: %d/%d.'%(sum(results),len(results)))
+    return 0 if all(results) else 1
 
 # ------------------------------------------------------------ restored opening
 def install_opening(game, disc, ffmpeg, vgaudio, jobs=2):
     import toe_abertura as A, toe_videos
     md = movie_dir(game); gp = os.path.join(md, 'op.pmf.dat'); bk = gp + SUF_OP
-    src = bk if os.path.exists(bk) else gp
-    if not os.path.isfile(src): print('op.pmf.dat not found.'); return 1
+    src=gp
+    if not os.path.isfile(src) or sha_file(src)!=ORIG_OP_SHA: print('Unknown/modified original opening; skipped.'); return 1
     work = os.path.join(WORK, 'work_opening'); os.makedirs(work, exist_ok=True)
     get = toe_videos.open_psp(types.SimpleNamespace(iso=disc, psp_dir=None))
     psp = os.path.join(work, 'op_psp.pmf'); open(psp, 'wb').write(get('op'))
     a = types.SimpleNamespace(work=work, game_pmf=src, psp_pmf=psp, pc_ivf=None, edl=os.path.join(RES, 'edl_final.json'), ffmpeg=ffmpeg, vgaudio=vgaudio, jobs=jobs)
     for step in (A.step_pcvideo, A.step_audio, A.step_video, A.step_mux): step(a)
     out = os.path.join(work, 'op.pmf.dat')
-    if not os.path.exists(bk): shutil.copy2(gp, bk)
-    if sha_file(bk) != ORIG_OP_SHA: print('The backup of op.pmf.dat is not the original; aborted.'); return 1
-    shutil.copy2(out, gp + '.tmp'); os.replace(gp + '.tmp', gp)
+    if not install_movie_output(game,'op.pmf.dat',out,ORIG_OP_SHA,SUF_OP):return 1
     shutil.rmtree(work, ignore_errors=True)
     print('Restored opening installed. Backup: op.pmf.dat' + SUF_OP); return 0
 
 def restore_opening(game):
-    gp = os.path.join(movie_dir(game), 'op.pmf.dat'); bk = gp + SUF_OP
-    if not os.path.exists(bk): print('Opening: no backup (it was not changed by this tool).'); return 0
-    if sha_file(bk) != ORIG_OP_SHA: print('Opening backup is not the original; use Steam "Verify integrity of game files".'); return 1
-    shutil.copy2(bk, gp + '.tmp'); os.replace(gp + '.tmp', gp); print('Opening restored.'); return 0
+    return 0 if restore_movie(game,'op.pmf.dat',ORIG_OP_SHA,SUF_OP) else 1

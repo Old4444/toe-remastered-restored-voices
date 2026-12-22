@@ -10,7 +10,7 @@ set PKGS=pyinstaller numpy UnityPy pillow
 python -m pip install -q %PKGS%
 if errorlevel 1 (echo pip failed & pause & exit /b 1)
 python -m PyInstaller --noconfirm --clean --onefile --console --name ToePatcher --paths lib ^
- --hidden-import utf --hidden-import afs2 --hidden-import afs2b --hidden-import enc_vga --hidden-import hcadec --hidden-import seyfert ^
+ --hidden-import toe_compat --hidden-import utf --hidden-import afs2 --hidden-import afs2b --hidden-import enc_vga --hidden-import hcadec --hidden-import seyfert ^
  --hidden-import toe_extras --hidden-import toe_videos --hidden-import toe_abertura --hidden-import usm_own --hidden-import usm_templates ^
  --hidden-import toe_voices090 --hidden-import toe_build --hidden-import build090 --hidden-import toe_install --hidden-import toe_logo ^
  --hidden-import toe_psp --hidden-import toe_audio --hidden-import psx_decode ^
