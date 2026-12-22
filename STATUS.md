@@ -1,18 +1,17 @@
 # Status – what is confirmed and what needs testers
 
-Current published patcher: **1.1.0 (revision 2)**. Upcoming v1.1.1 is pending security review. The restoration and in-game observations below are from the completed v1.0.0 playthrough, unless otherwise noted. "Confirmed" means heard in game by the author on one PC; it is not a guarantee for every setup.
+Current published patcher: **1.1.1**. The restoration and in-game observations below are from the completed v1.0.0 playthrough, unless otherwise noted. "Confirmed" means heard in game by the author on one PC; it is not a guarantee for every setup.
 The author finished the game with this version and tested everything he came across; what he could not check one by one is listed under "NOT confirmed".
 
 ## Game version notice
 
-### Upcoming v1.1.1 – review build
+### v1.1.1 (current)
 
 - The author tested v1.1.1 on Steam build 27064864 (December 22, 2026). Isolated voice-bank installation and exact restore tests passed on builds 26274855 (game 2.1.0) and 27064864.
-- Installation progress, elapsed time and completion reporting have been improved. The published v1.1.0 release and historical source archives are unchanged.
-- Microsoft and Nexus review are pending; the v1.1.1 executable has not been publicly released. Functional tests are not security clearance.
-- See the [v1.1.1 review branch](https://github.com/Old4444/toe-remastered-restored-voices/tree/v1.1.1-review) for upcoming source.
+- Added installation progress, elapsed time and periodic activity messages, plus clear completion, cancellation and error messages. Voice mappings and compatibility rules are unchanged from v1.1.0.
+- The published v1.1.0 release and historical source archives are unchanged.
 
-### December 22, 2026 – v1.1.0 revision 2
+### December 22, 2026 – v1.1.0 revision 2 (retained in v1.1.1)
 
 - **Steam build 27064864:** the original Vo bank is unchanged; the S00 sound-effect bank and title-logo bundles changed. The two official battle-end sound changes (SE_BATTLE_END and RE_SE_BATTLE_END) are preserved by rebuilding S00 from the installed build.
 - **Steam build 26274855 (game 2.1.0):** remains supported. Voice bank install/restore were verified using previously prepared audio on both builds; the revised title logo also installed and restored correctly on build 27064864.
