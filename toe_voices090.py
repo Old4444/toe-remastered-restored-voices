@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """toe_voices090.py - regenera do zero (a partir do PSP do proprio usuario) as vozes de evento EM (1347), skits H (79),
 batalha vc (946) e S00 (52): decodifica -> WAV -> VGAudio -> HCA. Nada de audio do jogo/PSP e distribuido: so receitas (numeros e hashes)."""
+import toe_progress as P
 import os, io, csv, sys, wave, struct, hashlib, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from toe_paths import RES, WORK
@@ -33,13 +34,13 @@ def vag(ps, pasta, idx): return open(os.path.join(ps, pasta, '%s_%04d.vag' % (pa
 def prepare_wavs():
     ps = os.path.join(WORK, 'psp_streams'); avisos = 0
     for d in ('wav_events', 'wav_h', 'wav_battle', 'wav_s00'): os.makedirs(os.path.join(WORK, d), exist_ok=True)
-    for r in _csv('RECEITA_EVENTOS.csv'):
+    for r in P.track(_csv('RECEITA_EVENTOS.csv'),'Decode story events','WAV files'):
         data = _wav(os.path.join(WORK, 'wav_events', r['evento_id'] + '.wav'), decode_adpcm(vag(ps, 's_us', r['indice_s_us'])[0x30:]))
         if sha(data) != r['wav_sha256']: avisos += 1
-    for r in _csv('RECEITA_H.csv'):
+    for r in P.track(_csv('RECEITA_H.csv'),'Decode hint skits','WAV files'):
         data = _wav(os.path.join(WORK, 'wav_h', r['cue'] + '.wav'), decode_adpcm(vag(ps, 'fc_us', r['indice_fc_us'])[0x30:])[:-28])
         if sha(data) != r['wav_sha256']: avisos += 1
-    for r in _csv('RECEITA_BATALHA_090.csv'):
+    for r in P.track(_csv('RECEITA_BATALHA_090.csv'),'Decode battle voices','WAV files'):
         if r['origem'] == 'mudo': o = [0] * 4096
         else:
             o = aplicar(decode_adpcm(vag(ps, r['origem'], r['indice'])[0x30:]), float(r['ganho'] or 1), r['corte'])
@@ -68,7 +69,8 @@ def encode(vgaudio):
         r = subprocess.run([vgaudio, '-i', src, '-o', dst, *j[3]], capture_output=True, creationflags=flags)
         return r.returncode == 0 and os.path.isfile(dst)
     print('Encoding %d files to HCA (several minutes)...' % len(J))
-    with ThreadPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 1))) as ex: res = list(ex.map(one, J))
+    with ThreadPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 1))) as ex:
+        res=list(P.completed([ex.submit(one,j) for j in J],'Encode / reuse HCA','files'))
     return len(res) - sum(res)
 
 def counts():

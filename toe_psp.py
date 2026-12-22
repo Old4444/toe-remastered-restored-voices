@@ -5,6 +5,7 @@ VAG streams of b_us.v, s_us.v and fc_us.v into a TEMPORARY folder on your own co
 Nothing is sent over the internet. No game/PSP file is redistributed: you use your own copy.
 Usage: python toe_psp.py "game.iso|.cso" "output_folder"
 """
+import toe_progress as P
 import sys, os, struct, hashlib, csv, time
 import toe_verify as V
 
@@ -60,19 +61,20 @@ def main():
         print(__doc__); return 2
     iso, saida = sys.argv[1].strip().strip('"'), sys.argv[2].strip().strip('"')
     print('1/3 Verifying the disc (may take a few seconds)...')
-    ok, msgs = V.verificar(iso)
+    with P.Activity('Verify original PSP file hashes'):ok,msgs=V.verificar(iso)
     print('\n'.join(msgs))
     if not ok:
         print('\nDISC REJECTED. Nothing was extracted.'); return 1
     print('\nDISC ACCEPTED.\n2/3 Extracting streams...')
     c = abrir(iso); files = listar(c); t0 = time.time(); problemas = []
-    for arq, (pref, esperado) in BANCOS.items():
+    for arq, (pref, esperado) in P.track(list(BANCOS.items()),'Read PSP voice archives','archives'):
+        print('Extracting '+pref,flush=True)
         if arq not in files: problemas.append('missing ' + arq); continue
         data = ler_arquivo(c, *files[arq])
         vs = cortar_vags(data)
         pasta = os.path.join(saida, pref); os.makedirs(pasta, exist_ok=True)
         linhas = []
-        for r in vs:
+        for r in P.track(vs,'Extract '+pref,'streams'):
             if r[0] == 'ERRO': problemas.append('%s: stream %d truncated' % (pref, r[1])); continue
             i, a, b, ver, rate, nome = r
             blob = data[a:b]
@@ -88,7 +90,7 @@ def main():
     if arq not in files: problemas.append('missing ' + arq)
     else:
         sv = cortar_see(ler_arquivo(c, *files[arq])); pasta = os.path.join(saida, 'see'); os.makedirs(pasta, exist_ok=True)
-        for i, b in sv.items(): open(os.path.join(pasta, 'see_%03d.bin' % i), 'wb').write(b)
+        for i,b in P.track(list(sv.items()),'Extract S00.see','slots'): open(os.path.join(pasta, 'see_%03d.bin' % i), 'wb').write(b)
         print('  see    %4d slots (S00.see, ids 282-397)  %s' % (len(sv), 'OK' if len(sv) == 116 else 'MISMATCH (expected 116)'))
         if len(sv) != 116: problemas.append('see: %d slots (expected 116)' % len(sv))
     print('3/3 Done in %.1f s. Folder: %s' % (time.time() - t0, saida))

@@ -4,6 +4,7 @@ Tudo e montado na maquina do usuario a partir do op.pmf.dat do PROPRIO jogo e do
 NAO distribui nenhum arquivo do jogo/PSP; so a receita (edl_final.json). NAO mexe no jogo: grava so em --work.
 Passos: pcvideo (extrai VP9/IVF do op.pmf.dat, sem cricodecs) | audio (demux ATRAC3+ do op.pmf PSP -> WAV com ganho -> HCA via VGAudioCli)
         | video (remonta o IVF na ordem do PSP, ffmpeg+libvpx) | mux (empacota op.pmf.dat, sem cricodecs)."""
+import toe_progress as P
 import os, sys, json, struct, subprocess, shutil, argparse, time
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -126,11 +127,11 @@ def step_video(a):
     t0 = time.time()
     def job(x):
         i, p = x; run_piece(a, pc, a.psp_pmf, i, p, name(i, p)); log('peca %d %s ok (%.0fs)' % (i, p[0], time.time() - t0))
-    with ThreadPoolExecutor(max_workers=a.jobs) as ex: list(ex.map(job, todo))
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:list(P.completed([ex.submit(job,x) for x in todo],'Encode opening video pieces','pieces'))
     out = bytearray(hdr); out[24:28] = struct.pack('<I', NFRAMES); n = 0; src = open(pc, 'rb')
     def add(b):
         nonlocal n; out.extend(struct.pack('<IQ', len(b), n)); out.extend(b); n += 1
-    for i, p in enumerate(plan):
+    for i,p in P.track(list(enumerate(plan)),'Assemble opening video pieces','pieces'):
         if p[0] == 'copy':
             for k in range(p[1], p[2]): src.seek(idx[k][0]); add(src.read(idx[k][1]))
         else:

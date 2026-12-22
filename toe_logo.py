@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""toe_logo.py - title-screen logo: RESTORED + "v1.1.0" instead of the version text, compass ball at 75 percent.
+"""toe_logo.py - title-screen logo: RESTORED + "v1.1.1" instead of the version text, compass ball at 75 percent.
 Usage: python toe_logo.py generate|install|restore [--game "folder"]
 Needs: pip install numpy UnityPy pillow (on your computer only; nothing is distributed).
 Reads the ORIGINAL textures from your own game bundles; no game image is included in this package.
 """
+import toe_progress as P
 import os, sys, glob, hashlib, shutil, json, toe_compat as C
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from toe_paths import RES, WORK
 sys.path.insert(0, os.path.join(RES, 'lib'))
 from seyfert import transform as bola
-TEXTO = 'v1.1.0'
+TEXTO = 'v1.1.1'
 O_DO_OF = False   # True = the "O" of RESTORED is built from the "o" of "of" (left half mirrored) instead of the mirrored D
 IDS = ['0x0801004f', '0x08010050', '0x08010051', '0x08010052', '0x08010053', '0x08010054', '0x08010057']
 ID_BOLA = '0x08010058'
@@ -121,12 +122,13 @@ def main():
     envs = {i: load_bytes(fontes[i]) for i in IDS}
     NEW = compor(textura(envs[IDS[0]], 'ToE_logo').image)
     ok = 0
-    for i in IDS:
+    for i in P.track(IDS,'Generate title logo textures','bundles'):
         d = textura(envs[i], 'ToE_logo'); assert (d.m_Width, d.m_Height) == NEW.size
         d.set_image(NEW, target_format=TextureFormat.RGBA32, mipmap_count=1); d.save()
         dados = envs[i].file.save(packer='lz4'); p = os.path.join(OUT, os.path.basename(fontes[i])); open(p, 'wb').write(dados)
         for o in load_bytes(p).objects:
             if o.type.name == 'Texture2D': ok += int(np.abs(np.array(o.read().image.convert('RGBA')).astype(int) - np.array(NEW).astype(int)).max() <= 2)
+    print('Generate compass texture (bundle 8 of 8)',flush=True)
     e = load_bytes(fontes[ID_BOLA]); d = textura(e, 'ToE_logo_seyfert'); nova = bola(d.image, 0.75, -50)
     d.set_image(nova, target_format=TextureFormat.RGBA32, mipmap_count=1); d.save()
     dados = e.file.save(packer='lz4'); p = os.path.join(OUT, os.path.basename(fontes[ID_BOLA])); open(p, 'wb').write(dados)
@@ -137,7 +139,7 @@ def main():
     if cmd == 'generate': print('Generated in ' + OUT + ' (game not changed).'); return 0
     bk_dir=os.path.join(BK,(steam or 'stock')+'.'+C.fingerprint(hs)[:16])
     os.makedirs(bk_dir,exist_ok=True)
-    for i,p in fontes.items():
+    for i,p in P.track(list(fontes.items()),'Verify original logo backups','bundles'):
         b=os.path.join(bk_dir,os.path.basename(p))
         if not os.path.isfile(b): I.copy_verified(p,b,hs[i])
         if sha_arq(b)!=hs[i]:print('Invalid backup.');return 1
@@ -145,7 +147,7 @@ def main():
     installed={i:sha_arq(os.path.join(OUT,os.path.basename(p))) for i,p in fontes.items()}
     with open(meta+'.tmp','w',encoding='utf-8') as f:json.dump({'build':steam,'original':hs,'installed':installed},f,indent=2)
     os.replace(meta+'.tmp',meta)
-    for i,p in fontes.items():I.copy_verified(os.path.join(OUT,os.path.basename(p)),p,installed[i])
+    for i,p in P.track(list(fontes.items()),'Install logo textures','bundles'):I.copy_verified(os.path.join(OUT,os.path.basename(p)),p,installed[i])
     return 0 if {i:sha_arq(p) for i,p in fontes.items()}==installed else 1
 
 if __name__ == '__main__': sys.exit(main())

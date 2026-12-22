@@ -16,6 +16,7 @@ Usage:
   python toe_videos.py selftest MOVIE.pmf.dat                           (checks the rewrite logic; writes nothing)
 Recipe columns: movie_file,psp_movie,sha256,track0,track1[,warp]   (warp: adv=SECONDS;t1=;t3=;t2=)   (track = psp | psp50 (half volume) | mute | keep | -)
 """
+import toe_progress as P
 import os, sys, struct, subprocess, shutil, csv, tempfile, wave, argparse, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'lib')); sys.path.insert(0, HERE)
@@ -276,8 +277,8 @@ def sha256(p):
 def build(a):
     rows = list(csv.DictReader(open(a.recipe, encoding='utf-8')))
     get = open_psp(a); os.makedirs(a.out, exist_ok=True); work = tempfile.mkdtemp(prefix='toevid_')
-    for r in rows:
-        mv = r['movie_file']; dst = os.path.join(a.out, mv); t0 = time.time()
+    for r in P.track(rows,'Prepare cutscene movie audio','movies'):
+        mv = r['movie_file']; log('Starting cutscene '+mv); dst = os.path.join(a.out, mv); t0 = time.time()
         src = None
         for cand in (os.path.join(a.game_dir, mv + '.PRE_VID'), os.path.join(a.game_dir, mv)):   # prefer the backup of the original
             if os.path.exists(cand) and (not r.get('sha256') or sha256(cand) == r['sha256'].strip().lower()): src = cand; break
@@ -300,7 +301,7 @@ def build(a):
             _, sfr, _ = hca_to_usm_audio(sf_hca)
             rep[k] = fit_stream(hca, hf, sf, sfr[len(sfr) // 2])
             log('  track %d (%d Hz): %s' % (k, rate, act))
-        patch_usm(src, dst, rep)
+        with P.Activity('Copy and patch '+mv):patch_usm(src,dst,rep)
         log('  OK %s (%.0f s): tracks changed %s' % (mv, time.time() - t0, sorted(rep)))
     shutil.rmtree(work, ignore_errors=True)
     log('Done. Output:', a.out)

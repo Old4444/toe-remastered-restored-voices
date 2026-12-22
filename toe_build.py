@@ -6,6 +6,7 @@ Replaces: (a) 900 battle/minigame cues (in-memory waveforms inside the .acb),
 Usage: python toe_build.py FOLDER_WITH_ORIGINAL_FILES OUTPUT [hca_battle] [hca_events] [recipe.csv]
 Never modifies the input files.
 """
+import toe_progress as P
 import sys, os, csv, hashlib, wave, collections
 from toe_paths import RES, WORK
 sys.path.insert(0, os.path.join(RES, 'lib'))
@@ -67,7 +68,7 @@ def build_s00(src, out, hca_dir, wav_dir, rec):
     n2c = {utf.sget(cn, r['CueName']): r['CueIndex'] for r in cn.rows}
     mem = afs2.parse_afs2(R['AwbFile'][1]); mpl = [R['AwbFile'][1][a:b] for a, b in mem['ents']]
     log = []
-    for r in csv.DictReader(open(rec, encoding='utf-8-sig')):
+    for r in P.track(csv.DictReader(open(rec,encoding='utf-8-sig')),'Build S00 payloads','slots'):
         aid, wi = int(r['awb_id']), int(r['waveform']); w = wt.rows[wi]
         assert mem['ids'][aid] == aid and w['MemoryAwbId'] == aid and w['Streaming'] == 0, 'S00: unexpected waveform %s' % r['awb_id']
         hf = os.path.join(hca_dir, 'S00_%d.hca' % aid)
@@ -92,7 +93,7 @@ def build_s00(src, out, hca_dir, wav_dir, rec):
     new = bytearray(acb); awb_new = afs2b.build_afs2(mem, mpl)
     assert len(awb_new) == len(R['AwbFile'][1]), 'S00: AWB changed size'
     new[ab('AwbFile'):ab('AwbFile') + len(awb_new)] = awb_new
-    for r in csv.DictReader(open(rec, encoding='utf-8-sig')):
+    for r in P.track(csv.DictReader(open(rec,encoding='utf-8-sig')),'Update S00 cue lengths','slots'):
         wi = int(r['waveform']); ns = wt.rows[wi]['NumSamples']
         _patch_campo(new, wt, wi, 'NumSamples', ns, ab('WaveformTable'))
         for c in r['cues'].split(';'): _patch_campo(new, ct, n2c[c], 'Length', ct.rows[n2c[c]]['Length'], ab('CueTable'))
