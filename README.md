@@ -2,7 +2,7 @@
 
 # Tales of Eternia Remastered – Original English Voice Restoration
 
-> **Game updates and compatibility:** The installer asks you to confirm that your Steam files are clean (freshly installed or verified). Unknown future updates are experimental: they are accepted only when the bank structures, cue and slot mappings and archive checks match. This does not guarantee in-game compatibility. Unknown logo bundles or movie assets are skipped. Never restore an older build's backup over an updated game; verify integrity in Steam instead. Use v1.1.0 revision 2 for the December 22, 2026 Steam update (build 27064864). For earlier versions and exact compatibility, see the [Game version notice](#game-version-notice) below.
+> **Game updates and compatibility:** The installer asks you to confirm that your Steam files are clean (freshly installed or verified). Unknown future updates are experimental: they are accepted only when the bank structures, cue and slot mappings and archive checks match. This does not guarantee in-game compatibility. Unknown logo bundles or movie assets are skipped. Never restore an older build's backup over an updated game; verify integrity in Steam instead. The upcoming v1.1.1 is tested with the December 22, 2026 Steam update (build 27064864) and remains pending security review. For earlier versions and exact compatibility, see the [Game version notice](#game-version-notice) below.
 
 Puts the original **PSP English voice acting** back into *Tales of Eternia Remastered* (Steam).
 The patcher builds everything on **your PC**, from **your own** Steam game and **your own** European PSP disc image –
@@ -13,6 +13,8 @@ no original game or PSP audio, video or texture file is bundled with the patcher
 **Current release: [v1.1.0 – Revision 2](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.0)** (December 22, 2026). This is the maintenance release for the latest Steam game build (27064864), while retaining verified bank compatibility with game version 2.1.0 (build 26274855).
 
 > **Security review:** The unsigned revision 2 executable has been submitted to Microsoft for review of a detection; the result is pending. The prior Nexus file is still awaiting Nexus review. Do not disable security protection or ignore warnings while the analysis is pending. We will update the notice when a result is received.
+
+> **Upcoming v1.1.1 (review build):** The next maintenance release adds installation progress, elapsed time and clear completion reporting. The author tested it on Steam build 27064864 (December 22, 2026); isolated voice-bank installation and restore tests passed on both builds 26274855 and 27064864. The previous v1.1.0 revision 2 also passed a full installation test (15/15 verification checks). Microsoft and Nexus review are pending; the v1.1.1 executable has not been publicly released. See the [review branch](https://github.com/Old4444/toe-remastered-restored-voices/tree/v1.1.1-review) for the upcoming source. v1.1.0 was not released on Nexus Mods; its historical files and release notes remain archived on GitHub. Functional tests are not security clearance.
 
 ## About this release – v1.1.0 (revision 2)
 
@@ -29,7 +31,8 @@ The current release is a **game-update compatibility and installer update**. It 
 | [TEST 0.1](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/test-0.1) | Archived experimental preview; original game version 2.0.0 |
 | [v0.9.0](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v0.9.0) | First stable restoration; 2.0.0, with 2.1.0 file support |
 | [v1.0.0](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.0.0) | Complete restoration tested in the author's playthrough; game 2.1.0 |
-| [v1.1.0 – Revision 2](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.0) | **Current:** compatibility with the December 22 Steam update and the preceding 2.1.0 build, with native Windows dialogs |
+| [v1.1.0 – Revision 2](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.0) | **Current published:** compatibility with the December 22 Steam update and preceding 2.1.0 build, with native Windows dialogs; executable under review |
+| v1.1.1 (upcoming) | Same tested builds, installation progress and completion reporting; pending review |
 
 The current release's assets contain **ToePatcher.exe** (revision 2), **SourceCode-1.1.0-R2.zip** (the exact source used to build revision 2), and **THIRD_PARTY_LICENSES.txt**. ToePatcher-1.1.0-R1.exe and GitHub's automatically generated source archives are preserved for historical reference; the original tag refers to revision 1. The current release notes list checksums and test results.
 
@@ -87,7 +90,7 @@ To undo the patch on the same validated game build: run the patcher again and ch
 | December 22, 2026 update (build 27064864; official version number not yet confirmed) | **v1.1.0 revision 2**; older installers are not fully compatible |
 | Future Steam updates | v1.1.0 may work if the bank structures remain compatible; **experimental, not guaranteed** |
 
-The November update left the original voice and S00 sound-effect banks unchanged but changed the title-logo bundles, which earlier versions adapted to. The December update changed the S00 sound-effect bank and title-logo bundles; the original Vo voice bank remained unchanged. Version 1.1.0 rebuilds S00 using the installed build's own files, preserving the official sound changes. Install and restore were verified for both listed builds using previously prepared audio; the current build's updated logo also passed install and restore tests. Fresh end-to-end extraction/encoding and optional movie processing have not been retested in this maintenance release.
+The November update left the original voice and S00 sound-effect banks unchanged but changed the title-logo bundles, which earlier versions adapted to. The December update changed the S00 sound-effect bank and title-logo bundles; the original Vo voice bank remained unchanged. Version 1.1.0 rebuilds S00 using the installed build's own files, preserving the official sound changes. Install and restore were verified for both listed builds using previously prepared audio; the current build's updated logo also passed install and restore tests. A later full v1.1.0 revision 2 installation test passed all 15/15 verification checks. Isolated bank tests for upcoming v1.1.1 also passed on both exact Steam builds, and the author tested v1.1.1 on the December 22 build. Future game updates remain unverified.
 
 Start with clean, Steam-verified game files. For a known Steam build, the original file hashes must match. For an untested future build, a new hash alone is not a reason to reject installation, but the bank structure, cue/slot mappings and archive integrity must match; incompatible layouts are refused. Never restore an older build's backup over an updated game. If a future update breaks the patch, verify game files in Steam and open an Issue with the Steam build ID and patch version.
 
