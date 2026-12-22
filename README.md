@@ -2,11 +2,11 @@
 
 # Tales of Eternia Remastered – Original English Voice Restoration
 
-> **Game updates and compatibility:** The installer asks you to confirm that your Steam files are clean (freshly installed or verified). Unknown future updates are experimental: they are accepted only when the bank structures, cue and slot mappings and archive checks match. This does not guarantee in-game compatibility. Unknown logo bundles or movie assets are skipped. Never restore an older build's backup over an updated game; verify integrity in Steam instead. The previous v0.9.0 and v1.0.0 releases were designed for game version 2.1.0; TEST 0.1 was designed for 2.0.0.
+> **Game updates and compatibility:** The installer asks you to confirm that your Steam files are clean (freshly installed or verified). Unknown future updates are experimental: they are accepted only when the bank structures, cue and slot mappings and archive checks match. This does not guarantee in-game compatibility. Unknown logo bundles or movie assets are skipped. Never restore an older build's backup over an updated game; verify integrity in Steam instead. Use v1.1.0 revision 2 for the December 22, 2026 Steam update (build 27064864). For earlier versions and exact compatibility, see the [Game version notice](#game-version-notice) below.
 
 Puts the original **PSP English voice acting** back into *Tales of Eternia Remastered* (Steam).
 The patcher builds everything on **your PC**, from **your own** Steam game and **your own** European PSP disc image –
-no game, PSP, audio, video or image file is distributed here.
+no original game or PSP audio, video or texture file is bundled with the patcher.
 
 *Tales of Eternia is known in the US PS1 release as Tales of Destiny II. The voices restored here come from the PSP version.*
 
@@ -16,7 +16,7 @@ no game, PSP, audio, video or image file is distributed here.
 
 ## About this release
 
-Version 1.0 is the **final and most complete** version of this project. The author finished the game with it and tested it throughout. It is still **not** meant to be a 100% accurate restoration.
+Version 1.0 was the complete voice-restoration release. The author finished the game with it and tested it throughout. Version 1.1.0 is a compatibility and installer update that preserves the restoration from 1.0. It is still **not** meant to be a 100% accurate restoration.
 The project is partly driven by childhood memories of the original game. Extensive research, file analysis and in-game testing went into it,
 but some details may still be inaccurate or incomplete: there may be voice lines, mappings or other original-version details that have not been identified or verified yet.
 The goal is to get as close as possible to the original English voice experience, and to improve the restoration as much as I can with the time and resources available.
@@ -66,12 +66,16 @@ To undo everything: run the patcher again and choose **3 – RESTORE**. Steam's 
 
 ## Game version notice
 
-Most of the work was tested on game version **2.0.0**. The game updated to **2.1.0** (2026-11-02):
+| Game version / Steam build | Recommended patch version |
+| --- | --- |
+| 2.0.0 (launch version) | v0.9.0 (legacy stable release); TEST 0.1 is archived and experimental |
+| 2.1.0 (November 2, 2026; build 26274855) | v1.0.0 or v1.1.0 revision 2; v0.9.0 also supported the original 2.1.0 files |
+| December 22, 2026 update (build 27064864; official version number not yet confirmed) | **v1.1.0 revision 2**; older installers are not fully compatible |
+| Future Steam updates | v1.1.0 may work if the bank structures remain compatible; **experimental, not guaranteed** |
 
-- On a clean 2.1.0 install, the original `Vo.acb`, `Vo.awb` and `toe_psp_se_bank_S00.acb` are byte-identical to the 2.0.0 ones (SHA-256 compared), so the voice part should not be affected.
-- The title-logo files were renamed and changed by the update; the logo step was adapted for 2.1.0.
+The November update left the original voice and S00 sound-effect banks unchanged but changed the title-logo bundles, which earlier versions adapted to. The December update changed the S00 sound-effect bank and title-logo bundles; the original Vo voice bank remained unchanged. Version 1.1.0 rebuilds S00 using the installed build's own files, preserving the official sound changes. Install and restore were verified for both listed builds using previously prepared audio; the current build's updated logo also passed install and restore tests. Fresh end-to-end extraction/encoding and optional movie processing have not been retested in this maintenance release.
 
-If you notice anything different after the update, you can open an Issue. Reports may help inform future updates.
+Start with clean, Steam-verified game files. Version 1.1.0 no longer requires a known hash for every compatible game update, but it checks the bank structure and refuses incompatible layouts rather than blindly overwriting them. Never restore an older build's backup over an updated game. If a future update breaks the patch, verify game files in Steam and open an Issue with the Steam build ID and patch version.
 
 ## Notice about AI
 
@@ -125,7 +129,7 @@ Short recordings of *your own* are fine; please do not upload extracted game aud
 ## Legal
 
 Unofficial fan project, not affiliated with the rights holders. *Tales of Eternia* and related material belong to their owners.
-This repository contains only scripts, tables (cue names, indexes, gains, cut lists) and hashes. I am not a lawyer.
+This repository contains the patcher source, tables (cue names, indexes, gains, cut lists), hashes, documentation, promotional artwork and credited tools. It does not include original game or PSP audio, videos or textures. I am not a lawyer.
 
 ## License
 
