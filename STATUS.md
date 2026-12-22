@@ -1,9 +1,19 @@
 # Status – what is confirmed and what needs testers
 
-Version: **1.0** (final version). "Confirmed" means heard in game by the author on one PC; it is not a guarantee for every setup.
+Current patcher: **1.1.0 (revision 2)**. The restoration and in-game observations below are from the completed v1.0.0 playthrough, unless otherwise noted. "Confirmed" means heard in game by the author on one PC; it is not a guarantee for every setup.
 The author finished the game with this version and tested everything he came across; what he could not check one by one is listed under "NOT confirmed".
 
 ## Game version notice
+
+### December 22, 2026 – v1.1.0 revision 2
+
+- **Steam build 27064864:** the original Vo bank is unchanged; the S00 sound-effect bank and title-logo bundles changed. The two official battle-end sound changes (SE_BATTLE_END and RE_SE_BATTLE_END) are preserved by rebuilding S00 from the installed build.
+- **Steam build 26274855 (game 2.1.0):** remains supported. Voice bank install/restore were verified using previously prepared audio on both builds; the revised title logo also installed and restored correctly on build 27064864.
+- All three native Windows selection dialogs and automatic Steam library detection were verified in revision 2. Fresh full extraction/encoding and optional FFmpeg movie processing have not been retested end-to-end in v1.1.0.
+- Future updates are experimental. A changed game-file hash alone does not reject a compatible bank, but bank structure, cue/slot mapping and archive integrity must pass; unsupported layouts are refused. Always begin with clean, Steam-verified game files. Do not restore backups belonging to an older game build.
+- See the [README compatibility table](README.md#game-version-notice) for the recommended patch version by game build.
+
+### November 2, 2026 – historical v1.0.0 findings
 
 Most of the changes in this patch were tested on game version **2.0.0**. After the game updated to **2.1.0** (2026-11-02), some changes were identified that **may alter how the patch behaves and have not been fully tested**:
 
