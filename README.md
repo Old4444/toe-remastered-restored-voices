@@ -117,7 +117,7 @@ Those are the skits that exist only in the remaster, muted by the installer's de
 
 ## Trust and safety
 
-- The executable is **not code-signed**. Microsoft Security Intelligence completed its analysis of ToePatcher v1.1.1 on December 22, 2026, classified the submitted executable as **not malware**, and removed its detection. Other antivirus engines may still report detections. The SHA-256 is listed in the release notes for file identification, not as proof of safety. Keep your security software enabled; the full source code remains publicly available for inspection.
+- The executable is **not code-signed**. Microsoft Security Intelligence completed its analysis of ToePatcher v1.1.1 on December 22, 2026, classified the submitted executable as **not malware**, and removed its detection. Other antivirus engines may still report detections. The SHA-256 checksum is provided in the release notes, and the full source code is publicly available for review.
 - All source is in this repository and readable. The patcher only reads your files, writes next to itself and in the game's sound, video and logo folders (with backups), and uploads nothing.
 - This repository is uploaded by browser only, with no tokens and no GitHub Actions workflows. If you fork it, read every script first.
 
