@@ -55,7 +55,7 @@ so a restored line can differ slightly from the subtitle on screen.
 
 ## Preview
 
-[Video: the restored opening and a battle (YouTube)](https://youtu.be/mdY7Q3VYdJI)
+[Trailer: Remastered vs. Restored English voices (YouTube)](https://youtu.be/UkqMeOE7zXE)
 
 ## Install
 
