@@ -1,6 +1,6 @@
 # Status – what is confirmed and what needs testers
 
-Current published patcher: **1.1.1**. The restoration and in-game observations below are from the completed v1.0.0 playthrough, unless otherwise noted. "Confirmed" means heard in game by the author on one PC; it is not a guarantee for every setup.
+Current published patcher: **1.1.2**. The restoration and in-game observations below are from the completed v1.0.0 playthrough, unless otherwise noted. "Confirmed" means heard in game by the author on one PC; it is not a guarantee for every setup.
 The author finished the game with this version and tested everything he came across; what he could not check one by one is listed under "NOT confirmed".
 
 ## Game version notice
@@ -9,12 +9,16 @@ The author finished the game with this version and tested everything he came acr
 
 - **Minigames:** some lines, including those in the raft/boat and naval battle minigames and the WHIS card game, may still use the remaster voices. These have not all been tested in-game.
 - **Volt (Meredy's summon):** in the original PSP version, Meredy recites a longer spell chant rather than simply calling out Volt's name. The remaster changed this to a shorter call-out. Restoring the original chant appears to cause playback to be cut short during the summon, likely because of the remaster's timing. The original PSP recording is present in the patch; this is a limitation of how the restored line is played. The Keele invocation was heard normally in the author's test.
-- **Rem (Shining Flare summon):** the current v1.1.1 build still plays the remaster summon voice. The intended restoration is silence, as in the original; the historical v1.0 note below describes that intended behavior, not the current observed result.
+- **Rem (Shining Flare summon):** v1.1.1 still played the remaster summon voice. v1.1.2 adds optional muting of the identified remaster summon cues (default yes). In-game verification is pending.
 - **Battle command voice lines:** some responses to direct orders (attack, defend, retreat and similar commands), as well as Arte shortcuts for specific spells or techniques, may still use the remaster voices. A matching original PSP recording could not be identified for some of these lines. They may be new to the remaster, or the relevant recordings may be in PSP audio banks that have not yet been identified. This is a suspected voice restoration gap, not a problem with the commands themselves.
 
 The restoration prioritizes every original PSP voice recording that could be identified and matched to its remaster counterpart. The remaster includes additional voice content, and some original recordings may not yet have been located. The remaining gaps are primarily expected to be minor cases where remaster voices were retained because no matching PSP recording was identified. Not every individual line could be checked in-game, so reports of any other discrepancies are welcome; please include the character, action and circumstances whenever possible.
 
-### v1.1.1 (current)
+### v1.1.2
+
+- Independent Rem and Destiny summon voice options; Destiny defaults to keeping the remaster heroes. Caster voices are unchanged by these choices. In-game verification is pending.
+
+### v1.1.1
 
 - The author tested v1.1.1 on Steam build 27064864 (December 22, 2026). Isolated voice-bank installation and exact restore tests passed on builds 26274855 (game 2.1.0) and 27064864.
 - Added installation progress, elapsed time and periodic activity messages, plus clear completion, cancellation and error messages. Voice mappings and compatibility rules are unchanged from v1.1.0.

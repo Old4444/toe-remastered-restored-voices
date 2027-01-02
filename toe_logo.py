@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""toe_logo.py - title-screen logo: RESTORED + "v1.1.1" instead of the version text, compass ball at 75 percent.
+"""toe_logo.py - title-screen logo: RESTORED + "v1.1.2" instead of the version text, compass ball at 75 percent.
 Usage: python toe_logo.py generate|install|restore [--game "folder"]
 Needs: pip install numpy UnityPy pillow (on your computer only; nothing is distributed).
 Reads the ORIGINAL textures from your own game bundles; no game image is included in this package.
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from toe_paths import RES, WORK
 sys.path.insert(0, os.path.join(RES, 'lib'))
 from seyfert import transform as bola
-TEXTO = 'v1.1.1'
+TEXTO = 'v1.1.2'
 O_DO_OF = False   # True = the "O" of RESTORED is built from the "o" of "of" (left half mirrored) instead of the mirrored D
 IDS = ['0x0801004f', '0x08010050', '0x08010051', '0x08010052', '0x08010053', '0x08010054', '0x08010057']
 ID_BOLA = '0x08010058'

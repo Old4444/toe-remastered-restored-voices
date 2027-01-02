@@ -10,6 +10,11 @@ RATE = 44100
 sha = lambda b: hashlib.sha256(b).hexdigest()
 UNMUTE = set()   # groups (cless, arche, sekundes, valkyrie) the user chose NOT to mute: their cues keep the remaster audio
 GRUPOS = ('cless', 'arche', 'sekundes', 'valkyrie')
+MUTE_REM = True
+MUTE_DESTINY = False
+REM_SUMMON_CUES = ('vc_ask_spell00', 'vc_ask_spell01')
+DESTINY_SUMMON_CUES = ('vc_des_stan', 'vc_des_lion', 'vc_des_filiar', 'vc_des_woodlow')
+SILENCE_CUE = 'vc_ask_shainingflare'
 FAM = (('events', 1347), ('h', 79), ('battle', 946), ('s00', 52))
 
 def _wav(path, pcm):
@@ -100,6 +105,10 @@ def items():
     for r in _csv('RECEITA_H.csv'): it.append((r['cue'], os.path.join(WORK, 'hca_h', r['cue'] + '.hca'), os.path.join(WORK, 'wav_h', r['cue'] + '.wav')))
     sk = _skip('vo')
     for r in _csv('RECEITA_BATALHA_090.csv'):
-        if r['cue'] in sk: continue
+        if r['cue'] in sk or (r['cue'] == SILENCE_CUE and not MUTE_REM): continue
         it.append((r['cue'], os.path.join(WORK, 'hca_battle', r['cue'] + '.hca'), os.path.join(WORK, 'wav_battle', r['cue'] + '.wav')))
+    # Reuse the existing silent HCA/WAV; caster lines and other abilities stay unchanged.
+    extra = (REM_SUMMON_CUES if MUTE_REM else ()) + (DESTINY_SUMMON_CUES if MUTE_DESTINY else ())
+    for cue in extra:
+        it.append((cue, os.path.join(WORK, 'hca_battle', SILENCE_CUE + '.hca'), os.path.join(WORK, 'wav_battle', SILENCE_CUE + '.wav')))
     return it

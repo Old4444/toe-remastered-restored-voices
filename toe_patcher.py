@@ -2,7 +2,7 @@
 """toe_patcher.py - single entry point of the Tales of Eternia Remastered "Restored English Voices" patcher.
 Run it with Python (python toe_patcher.py) or as the compiled ToePatcher.exe. It only uses YOUR files:
 your Steam game and your own PSP disc image. Nothing is uploaded; nothing is distributed.
-Command line (optional):  toe_patcher.py install [--no-mute] [--keep-voices cless,arche,sekundes,valkyrie] [--opening] [--no-movies] [--disc FILE] [--ffmpeg FILE] [--game FOLDER] | restore | status | prepare "game.iso" | install-voices | logo-install | logo-restore | clean
+Command line (optional):  toe_patcher.py install [--no-mute] [--keep-rem-summon] [--mute-destiny-summon] [--keep-voices cless,arche,sekundes,valkyrie] [--opening] [--no-movies] [--disc FILE] [--ffmpeg FILE] [--game FOLDER] | restore | status | prepare "game.iso" | install-voices | logo-install | logo-restore | clean
 """
 import os, sys, shutil, subprocess, hashlib, time
 import toe_progress as PROG
@@ -105,7 +105,8 @@ def build_only(iso, orig_dir, out):
 
 def install(*extra):
     import toe_install
-    game,rest=resolve_game(list(extra))
+    o, rest = parse_opts(list(extra)); game,rest=resolve_game(rest)
+    V090.MUTE_REM = o['mute_rem']; V090.MUTE_DESTINY = o['mute_destiny']; V090.UNMUTE = set(o['keep']); toe_install.MUTE = o['mute']
     if not game:PROG.banner('INSTALLATION CANCELLED','No game folder selected. Nothing installed.');return 1
     with PROG.Plan(['Prepare PSP audio','Build and install voice banks']) as plan:
         if not plan.run('Prepare PSP audio',prepare,bool):return 1
@@ -154,9 +155,11 @@ def logo_safe(cmd, *extra):
     except Exception as e: print('Logo step failed: %s' % e); return 1
 
 def parse_opts(args):
-    o = {'mute': True, 'keep': [], 'opening': False, 'movies': True, 'disc': None, 'ffmpeg': None}; rest = []; it = iter(args)
+    o = {'mute': True, 'mute_rem': True, 'mute_destiny': False, 'keep': [], 'opening': False, 'movies': True, 'disc': None, 'ffmpeg': None}; rest = []; it = iter(args)
     for x in it:
         if x == '--no-mute': o['mute'] = False
+        elif x == '--keep-rem-summon': o['mute_rem'] = False
+        elif x == '--mute-destiny-summon': o['mute_destiny'] = True
         elif x == '--keep-voices': o['keep'] = [g for g in next(it).lower().split(',') if g in V090.GRUPOS]
         elif x == '--opening': o['opening'] = True
         elif x == '--no-movies': o['movies'] = False
@@ -188,9 +191,10 @@ def install_all(*args):
         if not ff:
             print('\nffmpeg was not provided. Run again or choose INSTALL without videos.');PROG.banner('INSTALLATION CANCELLED','FFmpeg not selected. Nothing installed.');return 1
         if not get_disc():PROG.banner('INSTALLATION CANCELLED','No PSP disc image selected. Nothing installed.');return 1
-    toe_install.MUTE = o['mute']; toe_install.VGAUDIO = v; V090.UNMUTE = set(o['keep'])
+    toe_install.MUTE = o['mute']; toe_install.VGAUDIO = v; V090.UNMUTE = set(o['keep']); V090.MUTE_REM = o['mute_rem']; V090.MUTE_DESTINY = o['mute_destiny']
     print('\nOptions: mute remaster-only skits = %s | cutscene movie audio = %s | restored opening = %s | title-logo change = always' % tuple('ON' if x else 'off' for x in (o['mute'], o['movies'], o['opening'])))
     print('Cless / Arche / Sekundes / Valkyrie voices + hit/damage sounds: ' + (', '.join('%s=%s' % (g.capitalize(), 'remaster (not muted)' if g in o['keep'] else 'muted (as in the PSP)') for g in V090.GRUPOS)))
+    print('Summoned voices: Rem = %s | Destiny heroes = %s (caster voices unchanged)' % ('muted' if o['mute_rem'] else 'remaster', 'muted' if o['mute_destiny'] else 'remaster'))
     labels=['Prepare PSP audio','Build and install voice banks','Title logo']
     if ff and o['movies']:labels.append('Cutscene movies')
     if ff and o['opening']:labels.append('Restored opening')
@@ -248,7 +252,7 @@ def status(*extra):
     return rv
 
 MENU = '''
- TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES v1.1.1 (progress preview)
+ TALES OF ETERNIA REMASTERED - RESTORED ENGLISH VOICES v1.1.2
  -----------------------------------------------------
   1  INSTALL - complete: voices + title logo + cutscene movies + original opening
             (needs ffmpeg and takes several minutes)
@@ -294,6 +298,8 @@ def main():
             print('Muting them is faithful to the original; keeping them leaves the remaster sounds, which some people prefer.')
             keep = [g for g in V090.GRUPOS if not ask_yn('Mute %s?' % g.capitalize(), True)]
             if keep: extra += ['--keep-voices', ','.join(keep)]
+            if not ask_yn('Mute Rem during the summon (keep the caster voice)?', True): extra.append('--keep-rem-summon')
+            if ask_yn('Mute the four heroes during Destiny (keep the caster voice)?', False): extra.append('--mute-destiny-summon')
             extra += ['--opening'] if k == '1' else ['--no-movies']
             install_all(*extra)
         elif k == '3': restore_all()

@@ -2,7 +2,7 @@
 
 # Tales of Eternia Remastered – Original English Voice Restoration
 
-> **Game updates and compatibility:** The installer asks you to confirm that your Steam files are clean (freshly installed or verified). v1.1.1 supports the December 22, 2026 Steam update (build 27064864) and game version 2.1.0 (build 26274855). Unknown future updates are experimental: they are accepted only when the bank structures, cue and slot mappings and archive checks match. This does not guarantee in-game compatibility. Unknown logo bundles or movie assets are skipped. Never restore an older build's backup over an updated game; verify integrity in Steam instead. For earlier versions and exact compatibility, see the [Game version notice](#game-version-notice) below.
+> **Game updates and compatibility:** The installer asks you to confirm that your Steam files are clean (freshly installed or verified). v1.1.2 retains support for the December 22, 2026 Steam update (build 27064864) and game version 2.1.0 (build 26274855). Unknown future updates are experimental: they are accepted only when the bank structures, cue and slot mappings and archive checks match. This does not guarantee in-game compatibility. Unknown logo bundles or movie assets are skipped. Never restore an older build's backup over an updated game; verify integrity in Steam instead. For earlier versions and exact compatibility, see the [Game version notice](#game-version-notice) below.
 
 Puts the original **PSP English voice acting** back into *Tales of Eternia Remastered* (Steam).
 The patcher builds everything on **your PC**, from **your own** Steam game and **your own** European PSP disc image –
@@ -10,11 +10,13 @@ no original game or PSP audio, video or texture file is bundled with the patcher
 
 *Tales of Eternia is known in the US PS1 release as Tales of Destiny II. The voices restored here come from the PSP version.*
 
-**Current release: [v1.1.1](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.1)** (December 22, 2026). This is the maintenance release for the latest Steam game build (27064864), while retaining verified bank compatibility with game version 2.1.0 (build 26274855). Download `ToePatcher.exe` from the Assets list of that release.
+**Current release: [v1.1.2](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.2)** (January 2, 2027). Adds independent summon voice options for Rem and Destiny, retaining the compatibility checks for Steam builds 27064864 and 26274855. Download `ToePatcher.exe` from the Assets list.
 
 > **Nexus Mods:** files uploaded to Nexus Mods can take several weeks to be reviewed, so the Nexus page may show an older version. The GitHub Release above is the most current download. v1.1.0 was not released on Nexus Mods; its files and release notes remain archived on GitHub.
 
-## About this release – v1.1.1
+## About this release - v1.1.2
+
+**New in v1.1.2:** independently mute Rem during the summon (default yes) or the four heroes summoned by Destiny (default no). Neither option changes the caster voice. The title logo displays v1.1.2. In-game feedback on the new mappings is welcome.
 
 v1.1.1 is a **maintenance release** for the December 22 Steam update. It retains the original English voice restoration developed and tested in v1.0.0 and the compatibility work of v1.1.0. The project is not intended to be a 100% exact restoration; some mappings, voices and other original-version details are still unverified.
 
@@ -30,9 +32,10 @@ v1.1.1 is a **maintenance release** for the December 22 Steam update. It retains
 | [v0.9.0](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v0.9.0) | First stable restoration; 2.0.0, with 2.1.0 file support |
 | [v1.0.0](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.0.0) | Complete restoration tested in the author's playthrough; game 2.1.0 |
 | [v1.1.0 – Revision 2](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.0) | Compatibility with the December 22 Steam update and the preceding 2.1.0 build, with native Windows dialogs; superseded by v1.1.1 |
-| [v1.1.1](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.1) | **Current published:** same tested builds, plus installation progress and completion reporting |
+| [v1.1.1](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.1) | Installation progress and completion reporting |
+| [v1.1.2](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.2) | **Current:** independent Rem and Destiny summon voice choices |
 
-The current release's assets contain **ToePatcher.exe** and **THIRD_PARTY_LICENSES.txt**; the exact source is GitHub's automatic "Source code (zip)" for the tag `v1.1.1`. The release notes list the checksums. The v1.1.0 revision 2 and revision 1 files, and GitHub's automatic archives of earlier tags, are preserved for historical reference.
+The current release's assets contain **ToePatcher.exe** and **THIRD_PARTY_LICENSES.txt**; the exact source is GitHub's automatic "Source code (zip)" for the tag `v1.1.2`. The release notes list the checksums. The v1.1.0 revision 2 and revision 1 files, and GitHub's automatic archives of earlier tags, are preserved for historical reference.
 
 The project is partly driven by childhood memories of the original game. The goal is to get as close as possible to the original English voice experience through research, file analysis and practical testing, within the time and resources available.
 
@@ -47,6 +50,9 @@ The project is partly driven by childhood memories of the original game. The goa
 - **Setting: mute the skits that exist only in the remaster.** These skits have no English PSP voice. The installer asks about it and the answer is **yes by default**; you can choose *no* to keep the remaster voice in them. *Side effect of muting:* in those skits the characters' mouths stay closed and some expressions may look odd.
 - **Setting: mute Cless, Arche, Sekundes and Valkyrie.** The PSP has no voice or sound for them in battle (Cless, Arche and Sekundes are silent; Valkyrie only has hit/damage sounds, which are restored). The installer asks about each of the four; the answer is **yes (muted) by default**, as in the PSP. Answer *no* to keep the remaster voices and sounds for that character.
 
+- **Setting: mute Rem during the summon.** Defaults to yes (choose no to keep the remaster summon voice).
+- **Setting: mute the four heroes summoned by Destiny.** Defaults to no (choose yes to mute Stahn, Leon, Philia and Woodrow). Both settings preserve the caster voice.
+
 The patcher also **alters the game's title logo** (it shows the patch's name and version); this is not part of the voice restoration.
 
 It does **not** change the game's text or translation. The remaster corrected typos and changed some expressions in the text
@@ -59,7 +65,7 @@ so a restored line can differ slightly from the subtitle on screen.
 
 ## Install
 
-1. Download `ToePatcher.exe` from the Assets list of the [current release](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.1) (not an archived executable or an automatically generated source archive). Put it in **its own folder** (about 1 GB of temporary space is used).
+1. Download `ToePatcher.exe` from the Assets list of the [current release](https://github.com/Old4444/toe-remastered-restored-voices/releases/tag/v1.1.2) (not an archived executable or an automatically generated source archive). Put it in **its own folder** (about 1 GB of temporary space is used).
 2. *(Only for option 1)* Download an LGPL build of **ffmpeg** for Windows – for example `ffmpeg-n9.0-latest-win64-lgpl-9.0.zip` from
    [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases/latest) (choose `win64`, **not** `winarm64`). **You only need one file:** extract the zip, take `bin\ffmpeg.exe` and put that `ffmpeg.exe` **right next to `ToePatcher.exe`** (the other files in the zip are not needed). If you prefer, leave it anywhere and select it when the patcher asks. ffmpeg is **not included** in this download.
 3. Run `ToePatcher.exe` and choose:
@@ -84,9 +90,9 @@ To undo the patch on the same validated game build: run the patcher again and ch
 | Game version / Steam build | Recommended patch version |
 | --- | --- |
 | 2.0.0 (launch version) | v0.9.0 (legacy stable release); TEST 0.1 is archived and experimental |
-| 2.1.0 (November 2, 2026; build 26274855) | **v1.1.1** (v1.0.0 and v1.1.0 revision 2 also work); v0.9.0 also supported the original 2.1.0 files |
-| December 22, 2026 update (build 27064864; official version number not yet confirmed) | **v1.1.1** (v1.1.0 revision 2 also supported); older installers are not fully compatible |
-| Future Steam updates | v1.1.1 may work if the bank structures remain compatible; **experimental, not guaranteed** |
+| 2.1.0 (November 2, 2026; build 26274855) | **v1.1.2** (v1.1.1, v1.0.0 and v1.1.0 revision 2 also work); v0.9.0 also supported the original 2.1.0 files |
+| December 22, 2026 update (build 27064864; official version number not yet confirmed) | **v1.1.2** (v1.1.1, v1.1.0 revision 2 also supported); older installers are not fully compatible |
+| Future Steam updates | v1.1.2 may work if the bank structures remain compatible; **experimental, not guaranteed** |
 
 The November update left the original voice and S00 sound-effect banks unchanged but changed the title-logo bundles, which earlier versions adapted to. The December update changed the S00 sound-effect bank and title-logo bundles; the original Vo voice bank remained unchanged. Version 1.1.0 and later rebuild S00 using the installed build's own files, preserving the official sound changes. Install and restore were verified for both listed builds using previously prepared audio; the current build's updated logo also passed install and restore tests. A later full v1.1.0 revision 2 installation test passed all 15/15 verification checks. Isolated bank tests for v1.1.1 also passed on both exact Steam builds, and the author tested v1.1.1 on the December 22 build. Future game updates remain unverified.
 
